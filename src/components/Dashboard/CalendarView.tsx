@@ -50,7 +50,7 @@ export default function CalendarView() {
         const daysAgo = (cols - 1 - c) * 7 + (6 - r);
         const cellDate = new Date();
         cellDate.setDate(cellDate.getDate() - daysAgo);
-        const cellDateStr = cellDate.toISOString().split("T")[0];
+        const cellDateStr = cellDate.toLocaleDateString("sv", { timeZone: "Asia/Kolkata" });
 
         const dayCheckins = checkinsList.filter(cLog => cLog.dateString === cellDateStr);
         const checkinsCount = dayCheckins.length;
