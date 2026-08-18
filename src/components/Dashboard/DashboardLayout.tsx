@@ -94,7 +94,7 @@ export default function DashboardLayout({ onLogout }: DashboardLayoutProps) {
       case "leaderboard":
         return <LeaderboardView />;
       case "settings":
-        return <SettingsView />;
+        return <SettingsView onLogout={onLogout} />;
       default:
         return <div className="text-center py-12">Page not found</div>;
     }

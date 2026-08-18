@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { useGoalPod } from "../../context/GoalPodContext";
-import { Shield, Save } from "lucide-react";
+import { Shield, Save, LogOut } from "lucide-react";
 
-export default function SettingsView() {
+interface SettingsViewProps {
+  onLogout?: () => void;
+}
+
+export default function SettingsView({ onLogout }: SettingsViewProps) {
   const { user } = useGoalPod();
 
   const [name, setName] = useState(user?.name || "Laxmi");
@@ -95,12 +99,22 @@ export default function SettingsView() {
         </div>
 
         {/* Actions Button */}
-        <button
-          type="submit"
-          className="px-6 py-2.5 bg-slate-900 dark:bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[12.5px] font-bold cursor-pointer transition-all flex items-center gap-1.5 shadow-xs"
-        >
-          <Save className="w-4 h-4" /> Save Settings
-        </button>
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            type="submit"
+            className="px-6 py-2.5 bg-slate-900 dark:bg-purple-600 hover:bg-purple-750 text-white rounded-xl text-[12.5px] font-bold cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-xs border-0"
+          >
+            <Save className="w-4 h-4" /> Save Settings
+          </button>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="px-6 py-2.5 bg-transparent hover:bg-rose-50/40 dark:hover:bg-rose-950/40 text-rose-605 border border-rose-205 dark:border-rose-905 hover:border-rose-305 rounded-xl text-[12.5px] font-bold cursor-pointer transition-all flex items-center justify-center gap-1.5"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
+        </div>
 
       </form>
 
