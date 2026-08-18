@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Loader2, Target, Flame, Bot, Users, CheckSquare, KanbanSquare, Sparkles, Award } from "lucide-react";
+import { ArrowRight, Loader2, Target, Flame, Bot, Users, KanbanSquare, Sparkles, Award } from "lucide-react";
 import Navbar from "./components/Navbar";
 import DashboardPreview from "./components/DashboardPreview";
 import Footer from "./components/Footer";

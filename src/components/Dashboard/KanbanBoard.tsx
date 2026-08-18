@@ -419,8 +419,7 @@ export default function KanbanBoard() {
 
                 {/* Footer with Created/Updated info */}
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-850/50 text-[10.5px] text-slate-400 flex justify-between">
-                  <span>Created: {selectedTask.createdAt ? new Date(selectedTask.createdAt).toLocaleString() : "Recently"}</span>
-                  <span>Last updated: {selectedTask.updatedAt ? new Date(selectedTask.updatedAt).toLocaleString() : "Recently"}</span>
+                  <span>Activity: {selectedTask.lastActivity || "Created recently"}</span>
                 </div>
 
               </div>
