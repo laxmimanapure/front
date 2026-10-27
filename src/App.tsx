@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Loader2, Target } from "lucide-react";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
 import AuthPage from "./components/AuthPage";
 import DashboardLayout from "./components/Dashboard/DashboardLayout";
 import LandingPage from "./components/landing/LandingPage";
@@ -95,18 +93,14 @@ function App() {
 
   // Render Login / Register Auth Flow
   return (
-    <div className="bg-[#FAFAFA] min-h-screen relative overflow-x-hidden font-sans bg-noise">
-      <Navbar onNavigate={setView} currentView={view} user={user} onLogout={handleLogout} />
-      <AuthPage
-        initialMode={view}
-        onNavigate={setView}
-        onAuthSuccess={(usr) => {
-          setUser(usr);
-          setView("dashboard");
-        }}
-      />
-      <Footer />
-    </div>
+    <AuthPage
+      initialMode={view}
+      onNavigate={setView}
+      onAuthSuccess={(usr) => {
+        setUser(usr);
+        setView("dashboard");
+      }}
+    />
   );
 }
 

@@ -1,15 +1,14 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import { authService } from "../services/auth";
 import type { UserProfile } from "../services/auth";
+import AuthShell from "./auth/AuthShell";
 
 interface AuthPageProps {
   initialMode: "login" | "register";
   onNavigate: (view: "landing" | "login" | "register") => void;
   onAuthSuccess: (user: UserProfile) => void;
 }
-
 
 export default function AuthPage({ initialMode, onNavigate, onAuthSuccess }: AuthPageProps) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
@@ -24,15 +23,21 @@ export default function AuthPage({ initialMode, onNavigate, onAuthSuccess }: Aut
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Sync mode with initialMode if changed by parent router
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+  }, [initialMode]);
+
   // Capture OAuth callback errors from the query string
-  useState(() => {
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const urlErr = params.get("error");
     if (urlErr) {
       setError(decodeURIComponent(urlErr));
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  });
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,238 +71,393 @@ export default function AuthPage({ initialMode, onNavigate, onAuthSuccess }: Aut
     setError(null);
     setEmail("");
     setPassword("");
+    setConfirmPassword("");
     setName("");
+    onNavigate(newMode);
   };
 
+  const isLogin = mode === "login";
+
   return (
-    <div className="min-h-screen pt-24 pb-16 flex items-center justify-center relative bg-noise px-6">
-      
-      {/* Background glow and grids */}
-      <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-60" />
-        <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-purple-200/25 rounded-full blur-[100px] animate-float-slow" />
-        <div className="absolute bottom-1/4 right-1/3 w-[450px] h-[450px] bg-cyan-200/20 rounded-full blur-[90px] animate-float" />
+    <AuthShell onNavigateHome={() => onNavigate("landing")}>
+      {/* Eyebrow */}
+      <div className="mb-2">
+        <span
+          className="gp-mono"
+          style={{
+            fontSize: "0.75rem",
+            color: "var(--forest)",
+            fontWeight: 700,
+            letterSpacing: "0.08em"
+          }}
+        >
+          {isLogin ? "WELCOME BACK" : "NEW HERE"}
+        </span>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="w-full max-w-[460px] bg-white border border-slate-200/80 p-5 xs:p-7 md:p-10 rounded-3xl shadow-[0_25px_50px_-12px_rgba(124,58,237,0.06)] relative"
+      {/* Main Heading (Bricolage Grotesque 800, tight, ends with forest dot) */}
+      <h1
+        style={{
+          fontFamily: "var(--font-display)",
+          fontWeight: 800,
+          fontSize: "clamp(2rem, 4vw, 2.5rem)",
+          lineHeight: 1.05,
+          letterSpacing: "-0.03em",
+          color: "var(--forest)",
+          marginBottom: "10px"
+        }}
       >
-        {/* Toggle header */}
-        <div className="text-center mb-8">
-          <h2 className="text-[28px] font-heading font-extrabold text-slate-900 tracking-tight">
-            {mode === "login" ? "Welcome back" : "Create your account"}
-          </h2>
-          <p className="text-slate-500 text-[14px] mt-2">
-            {mode === "login" 
-              ? "Sign in to keep tracking your goals." 
-              : "Join a Pod and start building habits with AI."
-            }
-          </p>
+        {isLogin ? "Welcome back" : "Start the streak"}
+        <span style={{ color: "var(--forest)" }}>.</span>
+      </h1>
+
+      {/* Supporting Subtitle (max 2 lines) */}
+      <p
+        style={{
+          fontFamily: "var(--font-body)",
+          fontSize: "0.9375rem",
+          lineHeight: 1.5,
+          color: "var(--forest-ink)",
+          opacity: 0.8,
+          marginBottom: "28px"
+        }}
+      >
+        {isLogin
+          ? "Log in to see your goals, your team and today's streak."
+          : "Create your account to set a goal or start a project."}
+      </p>
+
+      {/* Form-level Error Alert (role="alert", aria-live="assertive") */}
+      {error && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          style={{
+            backgroundColor: "var(--cream-2)",
+            border: "1px solid var(--line)",
+            borderLeft: "3.5px solid var(--error)",
+            borderRadius: "10px",
+            padding: "12px 14px",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "10px",
+            marginBottom: "20px"
+          }}
+        >
+          <AlertCircle
+            size={18}
+            strokeWidth={2}
+            color="var(--error)"
+            style={{ flexShrink: 0, marginTop: "2px" }}
+            aria-hidden="true"
+          />
+          <span
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: "0.875rem",
+              fontWeight: 500,
+              color: "var(--error)",
+              lineHeight: 1.4
+            }}
+          >
+            {error}
+          </span>
+        </div>
+      )}
+
+      {/* Semantic Form */}
+      <form
+        onSubmit={handleSubmit}
+        aria-label={isLogin ? "Sign in to GoalPod" : "Create GoalPod account"}
+        style={{ display: "flex", flexDirection: "column", gap: "18px" }}
+      >
+        {/* Full Name (Signup only) */}
+        {!isLogin && (
+          <div>
+            <label
+              htmlFor="gp-auth-name"
+              className="gp-mono"
+              style={{
+                display: "block",
+                fontSize: "0.6875rem",
+                color: "var(--forest-ink)",
+                fontWeight: 700,
+                marginBottom: "6px"
+              }}
+            >
+              FULL NAME
+            </label>
+            <input
+              id="gp-auth-name"
+              name="name"
+              type="text"
+              required
+              autoComplete="name"
+              placeholder="Priya Sharma"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="gp-auth-input"
+            />
+          </div>
+        )}
+
+        {/* Email Address */}
+        <div>
+          <label
+            htmlFor="gp-auth-email"
+            className="gp-mono"
+            style={{
+              display: "block",
+              fontSize: "0.6875rem",
+              color: "var(--forest-ink)",
+              fontWeight: 700,
+              marginBottom: "6px"
+            }}
+          >
+            EMAIL ADDRESS
+          </label>
+          <input
+            id="gp-auth-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            required
+            autoComplete="email"
+            placeholder="you@domain.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="gp-auth-input"
+          />
         </div>
 
-        {/* Error Alert Display */}
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -10, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: "auto" }}
-              exit={{ opacity: 0, y: -10, height: 0 }}
-              className="mb-6 p-4.5 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-3 text-[13px] text-rose-700 font-medium overflow-hidden"
+        {/* Password */}
+        <div>
+          <div className="flex items-center justify-between" style={{ marginBottom: "6px" }}>
+            <label
+              htmlFor="gp-auth-password"
+              className="gp-mono"
+              style={{
+                fontSize: "0.6875rem",
+                color: "var(--forest-ink)",
+                fontWeight: 700
+              }}
             >
-              <AlertCircle className="w-4.5 h-4.5 text-rose-500 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              PASSWORD
+            </label>
 
-
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <AnimatePresence mode="wait">
-            {mode === "register" && (
-              <motion.div
-                key="name-field"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative"
+            {isLogin && (
+              <a
+                href="#reset"
+                className="text-xs font-semibold underline underline-offset-4 hover:opacity-80 transition-opacity"
+                style={{ color: "var(--forest)" }}
               >
-                <label className="text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">Name</label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-3.5 w-4.5 h-4.5 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Jane Doe"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3 pl-10 pr-4 text-[13.5px] focus:outline-none focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/5 transition-all duration-300"
-                  />
-                </div>
-              </motion.div>
+                Forgot password?
+              </a>
             )}
-          </AnimatePresence>
-
-          <div className="relative">
-            <label className="text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">Email address</label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-3.5 w-4.5 h-4.5 text-slate-400" />
-              <input
-                type="email"
-                required
-                placeholder="you@domain.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3 pl-10 pr-4 text-[13.5px] focus:outline-none focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/5 transition-all duration-300"
-              />
-            </div>
           </div>
 
-          <div className="relative">
-            <div className="flex justify-between items-center mb-2">
-              <label className="text-[12px] font-bold text-slate-500 uppercase tracking-wider block">Password</label>
-              {mode === "login" && (
-                <a href="#reset" className="text-[11.5px] font-bold text-purple-600 hover:text-purple-700 transition-colors">
-                  Forgot password?
-                </a>
-              )}
-            </div>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3.5 w-4.5 h-4.5 text-slate-400" />
+          <div style={{ position: "relative" }}>
+            <input
+              id="gp-auth-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete={isLogin ? "current-password" : "new-password"}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="gp-auth-input"
+              style={{ paddingRight: "44px" }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              style={{
+                position: "absolute",
+                right: "12px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                padding: "4px",
+                color: "var(--forest)",
+                opacity: 0.7,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Confirm Password (Signup only) */}
+        {!isLogin && (
+          <div>
+            <label
+              htmlFor="gp-auth-confirm-password"
+              className="gp-mono"
+              style={{
+                display: "block",
+                fontSize: "0.6875rem",
+                color: "var(--forest-ink)",
+                fontWeight: 700,
+                marginBottom: "6px"
+              }}
+            >
+              CONFIRM PASSWORD
+            </label>
+            <div style={{ position: "relative" }}>
               <input
-                type={showPassword ? "text" : "password"}
+                id="gp-auth-confirm-password"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
                 required
+                autoComplete="new-password"
                 placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3 pl-10 pr-10 text-[13.5px] focus:outline-none focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/5 transition-all duration-300"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="gp-auth-input"
+                style={{ paddingRight: "44px" }}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                aria-pressed={showConfirmPassword}
+                style={{
+                  position: "absolute",
+                  right: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: "4px",
+                  color: "var(--forest)",
+                  opacity: 0.7,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}
               >
-                {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
+                {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
           </div>
+        )}
 
-          <AnimatePresence mode="wait">
-            {mode === "register" && (
-              <motion.div
-                key="confirm-password-field"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative"
-              >
-                <label className="text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">Confirm Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-3.5 w-4.5 h-4.5 text-slate-400" />
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
-                    placeholder="••••••••"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3 pl-10 pr-10 text-[13.5px] focus:outline-none focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/5 transition-all duration-300"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
-                  >
-                    {showConfirmPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Checks */}
-          <div className="flex items-center justify-between pt-2">
-            {mode === "login" ? (
-              <label className="flex items-center gap-2 text-[12.5px] text-slate-500 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-slate-300 text-purple-600 focus:ring-purple-500/20"
-                />
-                Remember me
-              </label>
-            ) : (
-              <label className="flex items-start gap-2.5 text-[12.5px] text-slate-500 cursor-pointer select-none leading-relaxed">
-                <input
-                  type="checkbox"
-                  required
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="rounded border-slate-300 text-purple-600 focus:ring-purple-500/20 mt-1"
-                />
-                <span>
-                  I agree to the{" "}
-                  <a href="#terms" className="font-bold text-slate-700 hover:underline">Terms</a>
-                  {" "}and{" "}
-                  <a href="#privacy" className="font-bold text-slate-700 hover:underline">Privacy Policy</a>.
-                </span>
-              </label>
-            )}
-          </div>
-
-          {/* Submit */}
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white rounded-xl text-[14px] font-bold transition-all duration-300 shadow-md shadow-slate-900/10 hover:shadow-purple-500/20 hover:scale-[1.01] cursor-pointer disabled:opacity-75 disabled:pointer-events-none"
+        {/* Checkbox Options (Remember me or Terms consent) */}
+        <div style={{ paddingTop: "2px" }}>
+          {isLogin ? (
+            <label
+              htmlFor="gp-auth-remember"
+              className="flex items-center gap-2.5 text-xs text-[var(--forest-ink)] cursor-pointer select-none"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4.5 h-4.5 animate-spin" />
-                  <span>Processing...</span>
-                </>
-              ) : (
-                <>
-                  <span>{mode === "login" ? "Sign In" : "Create Account"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        {/* Footer switch link */}
-        <div className="text-center mt-8 pt-6 border-t border-slate-100 text-[13.5px] text-slate-500">
-          {mode === "login" ? (
-            <span>
-              Don't have an account?{" "}
-              <button 
-                onClick={() => handleModeSwitch("register")}
-                className="font-bold text-purple-600 hover:text-purple-700 transition-colors cursor-pointer"
-              >
-                Sign up
-              </button>
-            </span>
+              <input
+                id="gp-auth-remember"
+                name="rememberMe"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="gp-auth-checkbox"
+              />
+              <span style={{ fontWeight: 500 }}>Remember me on this device</span>
+            </label>
           ) : (
-            <span>
-              Already have an account?{" "}
-              <button 
-                onClick={() => handleModeSwitch("login")}
-                className="font-bold text-purple-600 hover:text-purple-700 transition-colors cursor-pointer"
-              >
-                Log in
-              </button>
-            </span>
+            <label
+              htmlFor="gp-auth-agree"
+              className="flex items-start gap-2.5 text-xs text-[var(--forest-ink)] cursor-pointer select-none leading-relaxed"
+            >
+              <input
+                id="gp-auth-agree"
+                name="agreeTerms"
+                type="checkbox"
+                required
+                checked={agreeTerms}
+                onChange={(e) => setAgreeTerms(e.target.checked)}
+                className="gp-auth-checkbox"
+                style={{ marginTop: "2px" }}
+              />
+              <span style={{ fontWeight: 500 }}>
+                I agree to the{" "}
+                <a href="#terms" className="font-bold underline underline-offset-2" style={{ color: "var(--forest)" }}>
+                  Terms
+                </a>{" "}
+                and{" "}
+                <a href="#privacy" className="font-bold underline underline-offset-2" style={{ color: "var(--forest)" }}>
+                  Privacy Policy
+                </a>
+                .
+              </span>
+            </label>
           )}
         </div>
-      </motion.div>
-    </div>
+
+        {/* Primary Submit Button */}
+        <div style={{ paddingTop: "8px" }}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="gp-auth-btn-primary"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                <span>{isLogin ? "Signing in..." : "Creating account..."}</span>
+              </>
+            ) : (
+              <span>{isLogin ? "Log in" : "Create account"}</span>
+            )}
+          </button>
+        </div>
+      </form>
+
+      {/* Switch Link Between Login & Signup */}
+      <div
+        className="text-center pt-6 border-t border-[var(--line)]"
+        style={{ marginTop: "28px" }}
+      >
+        {isLogin ? (
+          <p className="text-xs text-[var(--forest-ink)] m-0">
+            New to GoalPod?{" "}
+            <button
+              type="button"
+              onClick={() => handleModeSwitch("register")}
+              className="font-bold underline underline-offset-4 cursor-pointer hover:opacity-85 transition-opacity"
+              style={{
+                color: "var(--forest)",
+                background: "transparent",
+                border: "none",
+                padding: "2px 4px"
+              }}
+            >
+              Create an account
+            </button>
+          </p>
+        ) : (
+          <p className="text-xs text-[var(--forest-ink)] m-0">
+            Already have an account?{" "}
+            <button
+              type="button"
+              onClick={() => handleModeSwitch("login")}
+              className="font-bold underline underline-offset-4 cursor-pointer hover:opacity-85 transition-opacity"
+              style={{
+                color: "var(--forest)",
+                background: "transparent",
+                border: "none",
+                padding: "2px 4px"
+              }}
+            >
+              Log in
+            </button>
+          </p>
+        )}
+      </div>
+    </AuthShell>
   );
 }
