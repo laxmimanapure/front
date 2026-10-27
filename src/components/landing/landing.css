@@ -1,0 +1,376 @@
+/* Scoped Design System for GoalPod Landing Page ("THE THREAD") */
+.gp-landing {
+  --cream: #F4F0E4;
+  --cream-2: #EBE5D2;
+  --line: #D9D2BF;
+  --forest: #1F4A38;
+  --forest-ink: #12251C;
+  --butter: #F2C230;
+  --sage: #5F8F6B;
+  --at-risk: #D9644A;
+  --stalled: #B26A00;
+
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-hand: "Caveat Brush", cursive;
+
+  background-color: var(--cream);
+  color: var(--forest-ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: clip;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Override global index.css Playfair Display !important rule strictly inside .gp-landing */
+.gp-landing h1,
+.gp-landing h2,
+.gp-landing h3,
+.gp-landing h4,
+.gp-landing h5,
+.gp-landing h6 {
+  font-family: var(--font-display) !important;
+  color: var(--forest);
+  margin: 0;
+}
+
+.gp-landing .gp-h1 {
+  font-family: var(--font-display) !important;
+  font-weight: 800;
+  font-size: clamp(3.25rem, 8.2vw, 7.25rem);
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  color: var(--forest);
+}
+
+.gp-landing .gp-h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--forest);
+}
+
+.gp-landing .gp-h3 {
+  font-family: var(--font-display) !important;
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--forest);
+}
+
+.gp-landing .gp-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--forest-ink);
+  max-width: 62ch;
+}
+
+.gp-landing .gp-small {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.gp-landing .gp-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.gp-landing .gp-hand {
+  font-family: var(--font-hand) !important;
+  font-weight: 400;
+  font-size: max(24px, 1.5rem);
+  line-height: 1.05;
+}
+
+/* Nav responsive visibility helpers (prevent inline style overrides) */
+.gp-landing .gp-nav-desktop {
+  display: none;
+}
+
+.gp-landing .gp-nav-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .gp-landing .gp-nav-desktop {
+    display: flex;
+  }
+
+  .gp-landing .gp-nav-mobile-btn {
+    display: none !important;
+  }
+}
+
+.gp-landing .gp-ribbon-desktop {
+  display: none;
+}
+
+.gp-landing .gp-ribbon-mobile {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 64px;
+  column-gap: 6px;
+  justify-items: center;
+}
+
+@media (min-width: 768px) {
+  .gp-landing .gp-ribbon-desktop {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    row-gap: 68px;
+    column-gap: 8px;
+    justify-items: center;
+  }
+
+  .gp-landing .gp-ribbon-mobile {
+    display: none !important;
+  }
+}
+
+/* Container & 12-column grid */
+.gp-landing .gp-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .gp-landing .gp-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gp-landing .gp-container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+.gp-landing .gp-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .gp-landing .gp-grid-12 {
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gp-landing .gp-grid-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+/* Section vertical spacing: 96px mobile / 144px desktop */
+.gp-landing .gp-section {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+@media (min-width: 1024px) {
+  .gp-landing .gp-section {
+    padding-top: 144px;
+    padding-bottom: 144px;
+  }
+}
+
+/* Skip link */
+.gp-landing .gp-skip-link {
+  position: absolute;
+  top: -999px;
+  left: 16px;
+  z-index: 100;
+  background-color: var(--forest);
+  color: var(--cream);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.gp-landing .gp-skip-link:focus {
+  top: 16px;
+  outline: 2px solid var(--forest-ink);
+  outline-offset: 3px;
+}
+
+/* Focus-visible standard across landing interactive elements */
+.gp-landing a:focus-visible,
+.gp-landing button:focus-visible,
+.gp-landing [role="tab"]:focus-visible {
+  outline: 2px solid var(--forest-ink);
+  outline-offset: 3px;
+}
+
+/* Buttons (min-height 52px, tap targets >= 44px) */
+.gp-landing .gp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  min-width: 44px;
+  padding: 12px 28px;
+  background-color: var(--forest);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--forest);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
+  box-shadow: 0 0 0 0 var(--butter);
+}
+
+.gp-landing .gp-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 0 var(--butter);
+}
+
+.gp-landing .gp-btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 0 var(--butter);
+}
+
+.gp-landing .gp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  min-width: 44px;
+  padding: 12px 24px;
+  background-color: transparent;
+  color: var(--forest);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--forest);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 220ms ease-out, opacity 220ms ease-out, background-color 220ms ease-out, color 220ms ease-out;
+}
+
+.gp-landing .gp-btn-secondary:hover {
+  background-color: var(--forest);
+  color: var(--cream);
+}
+
+/* Nav pill button */
+.gp-landing .gp-btn-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 20px;
+  background-color: var(--forest);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--forest);
+  cursor: pointer;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+
+.gp-landing .gp-btn-nav:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 0 var(--butter);
+}
+
+.gp-landing .gp-btn-nav:active {
+  transform: translateY(0);
+}
+
+/* Product Window soft lift shadow */
+.gp-landing .gp-product-window {
+  background-color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 48px -24px rgba(18, 37, 28, 0.3);
+  overflow: hidden;
+}
+
+/* Hero swash draw-in animation */
+@keyframes gpSwashDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.gp-landing .gp-swash-animate {
+  transform-origin: left center;
+  animation: gpSwashDraw 500ms ease-out forwards;
+}
+
+/* Ribbon cell stagger fade/scale */
+@keyframes gpCellReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gp-landing .gp-cell-animate {
+  animation: gpCellReveal 260ms ease-out backwards;
+}
+
+/* Honour prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .gp-landing *,
+  .gp-landing *::before,
+  .gp-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .gp-landing .gp-swash-animate,
+  .gp-landing .gp-cell-animate {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -124,16 +124,17 @@
 }
 
 /* Base style settings */
-html, body {
+html {
   background-color: #FEF6F1 !important; /* Warm Cream */
   color: #2D294C; /* Deep Navy Plum */
   font-family: "Inter", system-ui, sans-serif;
   scroll-behavior: smooth;
 }
 
-/* Enable smooth scrolling globally for all scroll containers */
-* {
-  scroll-behavior: smooth;
+body {
+  background-color: #FEF6F1 !important;
+  color: #2D294C;
+  font-family: "Inter", system-ui, sans-serif;
 }
 
 h1, h2, h3, h4, h5, h6 {
