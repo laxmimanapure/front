@@ -1,4 +1,6 @@
 /* Scoped Design System for GoalPod Landing Page ("THE THREAD") */
+@import "../../styles/gp-tokens.css";
+
 .gp-landing {
   --cream: #F4F0E4;
   --cream-2: #EBE5D2;
