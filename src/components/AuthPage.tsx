@@ -60,7 +60,11 @@ export default function AuthPage({ initialMode, onNavigate, onAuthSuccess }: Aut
       onAuthSuccess(user);
       onNavigate("landing");
     } catch (err: any) {
-      setError(err.message || "An authentication error occurred.");
+      if (err.message === "Failed to fetch") {
+        setError("Cannot connect to server. Please ensure backend is running on port 5000.");
+      } else {
+        setError(err.message || "An authentication error occurred.");
+      }
     } finally {
       setLoading(false);
     }
