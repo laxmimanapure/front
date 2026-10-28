@@ -112,13 +112,15 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
   if (!activeProject) {
     return (
-      <div className="border border-dashed border-slate-200 dark:border-slate-800 p-12 text-center rounded-3xl space-y-4 bg-white dark:bg-slate-900 max-w-4xl mx-auto">
-        <Folder className="w-10 h-10 text-slate-400 mx-auto animate-pulse" />
-        <h4 className="text-[15px] font-heading font-extrabold text-slate-900 dark:text-white">No active Project selected.</h4>
-        <p className="text-slate-400 text-[13px] mb-4">Create your first collaborative team project or connect an existing repository.</p>
-        <div className="flex justify-center gap-3">
-          <button onClick={onOpenCreateProject} className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-[12.5px] font-bold cursor-pointer border-0 shadow-sm transition-all">+ Create Project</button>
-          <button onClick={onOpenJoinProject} className="px-4 py-2 border border-slate-350 text-slate-700 dark:text-slate-330 rounded-xl text-[12.5px] font-bold cursor-pointer bg-transparent transition-all hover:bg-slate-50">Join Project</button>
+      <div className="border border-dashed border-[#D9D2BF] p-12 text-center rounded-2xl space-y-4 bg-white max-w-4xl mx-auto shadow-xs font-sans">
+        <div className="w-12 h-12 rounded-xl bg-[#1F4A38]/10 text-[#1F4A38] flex items-center justify-center mx-auto">
+          <Folder className="w-6 h-6 animate-pulse" />
+        </div>
+        <h4 className="text-base font-bold text-[#12251C]">No active Project selected</h4>
+        <p className="text-xs text-[#12251C]/70 mb-4">Create your first collaborative team project or connect an existing codebase.</p>
+        <div className="flex justify-center gap-2.5">
+          <button onClick={onOpenCreateProject} className="px-4 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-xs font-bold cursor-pointer border-0 shadow-xs transition-all">+ Create Project</button>
+          <button onClick={onOpenJoinProject} className="px-4 py-2 border border-[#D9D2BF] text-[#12251C] rounded-xl text-xs font-bold cursor-pointer bg-white transition-all hover:bg-[#EBE5D2]">Join Project</button>
         </div>
       </div>
     );
@@ -134,17 +136,35 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
   const getPriorityColor = (priority: Task["priority"]) => {
     switch (priority) {
-      case "Critical": return "bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-950/20 dark:border-rose-900";
-      case "High": return "bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/20 dark:border-orange-900";
-      case "Medium": return "bg-cyan-50 text-cyan-600 border border-cyan-100 dark:bg-cyan-950/20 dark:border-cyan-900";
-      case "Low": return "bg-slate-100 text-slate-500 border border-slate-200 dark:bg-slate-800 dark:border-slate-700";
+      case "Critical":
+        return "bg-[#FEE2E2] text-[#B91C1C] border border-[#FCA5A5] font-extrabold ring-1 ring-[#DC2626]/20";
+      case "High":
+        return "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] font-bold";
+      case "Medium":
+        return "bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9] font-bold";
+      case "Low":
+        return "bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] font-semibold";
+      default:
+        return "bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1]";
     }
   };
 
   const getHealthStatus = (score: number) => {
-    if (score >= 80) return { label: "Healthy", color: "text-emerald-600 bg-emerald-50 border-emerald-105 dark:bg-emerald-955/20 dark:border-emerald-900", dot: "bg-emerald-500" };
-    if (score >= 50) return { label: "At Risk", color: "text-amber-600 bg-amber-50 border-amber-105 dark:bg-amber-955/20 dark:border-amber-900", dot: "bg-amber-400" };
-    return { label: "Critical", color: "text-rose-600 bg-rose-50 border-rose-105 dark:bg-rose-955/20 dark:border-rose-900", dot: "bg-rose-500" };
+    if (score >= 80) return { 
+      label: "Healthy", 
+      color: "text-[#2E7D32] bg-[#E8F5E9] border border-[#C8E6C9]", 
+      dot: "bg-[#2E7D32]" 
+    };
+    if (score >= 50) return { 
+      label: "At Risk", 
+      color: "text-[#B45309] bg-[#FEF3C7] border border-[#FDE68A]", 
+      dot: "bg-[#D97706]" 
+    };
+    return { 
+      label: "Critical", 
+      color: "text-[#B91C1C] bg-[#FEE2E2] border border-[#FCA5A5]", 
+      dot: "bg-[#DC2626]" 
+    };
   };
 
   const health = getHealthStatus(activeProject.healthScore);
@@ -188,13 +208,8 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
   };
 
   return (
-    <div className="space-y-6 animate-fade-in w-full max-w-7xl mx-auto relative min-w-0">
+    <div className="space-y-5 animate-fade-in w-full max-w-7xl mx-auto relative min-w-0 font-sans">
       
-      {/* Tiny decorative floating sparkles */}
-      <div className="absolute top-[22%] left-[43%] w-3 h-3 text-cyan-250 animate-pulse pointer-events-none opacity-40 select-none hidden lg:block">✦</div>
-      <div className="absolute top-[68%] left-[2%] w-2 h-2 text-rose-350 animate-ping pointer-events-none opacity-30 select-none hidden lg:block">✦</div>
-      <div className="absolute top-[12%] right-[32%] w-4 h-4 text-amber-355 animate-bounce pointer-events-none opacity-45 select-none hidden lg:block">✦</div>
-
       {/* Floating cheer hearts container */}
       <AnimatePresence>
         {cheers.map((cheer) => (
@@ -204,7 +219,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
             animate={{ opacity: 0, scale: 1.5, y: cheer.y - 80, rotate: 15 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
-            className="fixed z-50 pointer-events-none text-rose-500 text-2xl"
+            className="fixed z-50 pointer-events-none text-[#DC2626] text-2xl"
           >
             ❤️
           </motion.div>
@@ -212,35 +227,42 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
       </AnimatePresence>
 
       {/* Project Selector Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F7E6E4] dark:border-slate-800 pb-5">
-        <div className="flex flex-col xs:flex-row items-start xs:items-center gap-4 text-left">
-          <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-cyan-500 via-cyan-600 to-rose-450 flex items-center justify-center text-white shrink-0 shadow-[0_4px_12px_rgba(6,182,212,0.15)]">
-            <Folder className="w-6.5 h-6.5 text-white animate-pulse" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D9D2BF] pb-4">
+        <div className="flex flex-col xs:flex-row items-start xs:items-center gap-3.5 text-left">
+          <div className="w-12 h-12 rounded-xl bg-[#1F4A38]/10 text-[#1F4A38] border border-[#1F4A38]/20 flex items-center justify-center shrink-0">
+            <Folder className="w-6 h-6 text-[#1F4A38]" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-[20px] font-heading font-extrabold text-[#2D294C] dark:text-white leading-none tracking-tight">{activeProject.name}</h3>
-              <span className="text-[9.5px] uppercase tracking-wider bg-[#F7E6E4] px-2.5 py-1 rounded-full font-extrabold text-cyan-600 dark:text-cyan-400 font-sans border border-[#F7E6E4]/40">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-serif font-extrabold text-[#12251C] leading-none tracking-tight">
+                {activeProject.name}
+              </h1>
+              <span className="text-xs font-bold bg-[#1F4A38]/10 text-[#1F4A38] border border-[#1F4A38]/20 px-2.5 py-0.5 rounded-full">
                 Sprint {activeProject.currentSprint} of {activeProject.sprintsCount}
               </span>
             </div>
-            <div className="flex items-center gap-2 mt-2 font-sans flex-wrap">
-              <span className="text-[12px] text-[#9A7F84] font-medium leading-none">{activeProject.description}</span>
-              {activeProject.description && <span className="w-1 h-1 rounded-full bg-[#CEB5C3] hidden sm:inline" />}
-              <span className="text-[11.5px] font-bold text-[#6F6875] leading-none">Invite Code:</span>
-              <span className="text-[11px] font-bold font-mono text-[#2D294C] bg-[#FCF7F2] dark:bg-slate-950/40 px-2.5 py-1 rounded-xl border border-[#F7E6E4] select-all leading-none" title="Double click to select">
+            <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs">
+              <span className="text-[#12251C]/70 font-medium leading-none">{activeProject.description}</span>
+              {activeProject.description && <span className="w-1 h-1 rounded-full bg-[#D9D2BF] hidden sm:inline" />}
+              <span className="font-bold text-[#12251C]/70 leading-none">Invite Code:</span>
+              <span className="font-semibold text-[#12251C] bg-white px-2 py-0.5 rounded-lg border border-[#D9D2BF] select-all leading-none" title="Double click to select">
                 {activeProject.id}
               </span>
-              <button onClick={() => { navigator.clipboard.writeText(activeProject.id); alert("Project invite code copied!"); }} className="px-2.5 py-1 bg-white hover:bg-slate-50 border border-[#CEB5C3] text-[10px] font-bold text-[#2D294C] hover:underline cursor-pointer rounded-xl transition-all shadow-xs leading-none">Copy</button>
+              <button 
+                onClick={() => { navigator.clipboard.writeText(activeProject.id); alert("Project invite code copied!"); }} 
+                className="px-2 py-0.5 bg-white hover:bg-[#EBE5D2] border border-[#D9D2BF] text-[10px] font-bold text-[#12251C] cursor-pointer rounded-md transition-all shadow-xs leading-none"
+              >
+                Copy
+              </button>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-3 w-full sm:w-auto shrink-0">
+        <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2.5 w-full sm:w-auto shrink-0">
           <select
             value={activeProjectId || ""}
             onChange={(e) => setActiveProjectId(e.target.value)}
-            className="w-full xs:w-auto bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 rounded-2xl px-4 py-2.5 text-[12.5px] font-bold text-[#2D294C] dark:text-white focus:outline-none focus:border-cyan-500 shadow-xs cursor-pointer"
+            className="w-full xs:w-auto bg-white border border-[#D9D2BF] rounded-xl px-3.5 py-2 text-xs font-bold text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230] shadow-xs cursor-pointer"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
@@ -249,13 +271,13 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
           <div className="flex items-center gap-2 flex-wrap xs:flex-nowrap w-full xs:w-auto">
             <button
               onClick={onOpenCreateProject}
-              className="flex-1 xs:flex-initial px-4 py-2.5 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer shrink-0 border-0 flex items-center justify-center gap-1"
+              className="flex-1 xs:flex-initial px-3.5 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 border-0 flex items-center justify-center gap-1"
             >
-              <Plus className="w-4.5 h-4.5 text-white" /> Create Project
+              <Plus className="w-4 h-4 text-[#F4F0E4]" /> Create Project
             </button>
             <button
               onClick={onOpenJoinProject}
-              className="flex-1 xs:flex-initial px-4 py-2.5 border border-[#CEB5C3] text-[#2D294C] dark:text-slate-305 rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer shrink-0 bg-white hover:bg-[#F7E6E4]/45 flex items-center justify-center"
+              className="flex-1 xs:flex-initial px-3.5 py-2 border border-[#D9D2BF] text-[#12251C] rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 bg-white hover:bg-[#EBE5D2] flex items-center justify-center"
             >
               Join Project
             </button>
@@ -264,7 +286,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
       </div>
 
       {/* Tab Selection */}
-      <div className="flex border-b border-[#F7E6E4] dark:border-slate-800 text-[13px] font-bold text-[#6F6875] relative z-0 overflow-x-auto no-scrollbar flex-nowrap whitespace-nowrap w-full max-w-full">
+      <div className="flex border-b border-[#D9D2BF] text-xs sm:text-sm font-bold text-[#12251C]/60 relative z-0 overflow-x-auto no-scrollbar flex-nowrap whitespace-nowrap w-full max-w-full">
         {(["overview", "chat", "ai-coach"] as const).map((tab) => {
           const tabLabel = tab === "ai-coach" ? "AI PM & Insights" : tab === "chat" ? "Lounge Chat" : "Tasks Overview";
           const isActive = activeTab === tab;
@@ -272,19 +294,19 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-3 transition-all relative capitalize cursor-pointer font-sans border-0 bg-transparent flex items-center gap-1.5 shrink-0 ${
-                isActive ? "text-[#2D294C] dark:text-cyan-400 font-extrabold" : "hover:text-[#2D294C]/70"
+              className={`px-4 py-2.5 transition-all relative capitalize cursor-pointer font-sans border-0 bg-transparent flex items-center gap-1.5 shrink-0 ${
+                isActive ? "text-[#12251C] font-extrabold" : "hover:text-[#12251C]"
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="activeProjectTabLine"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2D294C] dark:bg-cyan-400"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1F4A38]"
                   transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 />
               )}
               {tabLabel}
-              {isActive && <Sparkles className="w-3.5 h-3.5 text-cyan-600 shrink-0" />}
+              {isActive && <Sparkles className="w-3.5 h-3.5 text-[#F2C230] shrink-0" />}
             </button>
           );
         })}
@@ -292,17 +314,17 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
       {/* Tab Render: Overview */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           
           {/* Top Row: 3 visual reference widgets */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-               {/* Widget 1: Sprint Standup Streak / Velocity */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2rem] shadow-xs text-left flex flex-col justify-between min-h-[140px]">
+            {/* Widget 1: Sprint Standup Streak / Velocity */}
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-2xl shadow-xs text-left flex flex-col justify-between min-h-[140px]">
               <div className="flex justify-between items-start">
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-2">
-                    <Flame className="w-5 h-5 text-orange-500 fill-current animate-bounce" />
-                    <span className="font-heading font-extrabold text-[14px] text-[#2D294C] dark:text-white">Daily Standups Status</span>
+                    <Flame className="w-5 h-5 text-[#F2C230] fill-current" />
+                    <span className="font-sans font-bold text-[14px] text-[#12251C]">Daily Standups Status</span>
                   </div>
                   
                   {/* Member avatars with standup submission rings */}
@@ -311,16 +333,18 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                       const submitted = standups.some((s) => s.name === name);
                       return (
                         <div key={name} className="relative group flex flex-col items-center">
-                          <div className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-extrabold text-[11px] transition-all ${
+                          <div className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-bold text-[11px] transition-all ${
                             submitted
-                              ? "bg-cyan-50 dark:bg-cyan-950 border-cyan-400 text-cyan-700 dark:text-cyan-300 ring-4 ring-cyan-500/10"
-                              : "bg-slate-100 dark:bg-slate-800 border-[#D8CDDA] text-[#6F6875] dark:text-slate-400"
+                              ? "bg-[#E8F5E9] border-[#2E7D32] text-[#2E7D32] ring-2 ring-[#2E7D32]/20"
+                              : "bg-[#F4F0E4] border-[#D9D2BF] text-[#5F8F6B]"
                           }`}>
                             {name[0].toUpperCase()}
                           </div>
                           <div className="text-center mt-1">
-                            <span className="text-[9.5px] font-bold text-[#6F6875] dark:text-slate-300 block truncate max-w-[50px] leading-none">{name}</span>
-                            <span className="text-[8px] font-mono text-[#9A7F84] block leading-none mt-0.5">{submitted ? "Done" : "Pending"}</span>
+                            <span className="text-[10px] font-bold text-[#12251C] block truncate max-w-[50px] leading-none">{name}</span>
+                            <span className={`text-[8.5px] font-semibold block leading-none mt-0.5 ${submitted ? "text-[#2E7D32]" : "text-[#5F8F6B]"}`}>
+                              {submitted ? "Done" : "Pending"}
+                            </span>
                           </div>
                         </div>
                       );
@@ -330,72 +354,71 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
                 {/* Big Folder icon representation */}
                 <div className="flex flex-col items-center text-center shrink-0 ml-2 relative">
-                  <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-cyan-550 to-indigo-400 flex items-center justify-center shadow-[0_6px_16px_rgba(6,182,212,0.15)] animate-pulse relative">
-                    <Folder className="w-6 h-6 text-white" />
-                    <span className="absolute -top-1 -right-1 text-xs animate-bounce select-none">✨</span>
+                  <div className="w-12 h-12 rounded-full bg-[#1F4A38] text-[#F2C230] flex items-center justify-center shadow-xs relative">
+                    <Folder className="w-6 h-6 text-[#F4F0E4]" />
                   </div>
-                  <span className="text-md font-heading font-extrabold text-[#2D294C] dark:text-cyan-455 block mt-2 font-mono leading-none">
+                  <span className="text-sm font-sans font-bold text-[#12251C] block mt-2 leading-none">
                     Sprint {activeProject.currentSprint}
                   </span>
-                  <span className="text-[8.5px] text-[#9A7F84] block mt-0.5 font-bold">Of {activeProject.sprintsCount} Sprints</span>
+                  <span className="text-[9.5px] text-[#5F8F6B] block mt-0.5 font-medium">Of {activeProject.sprintsCount} Sprints</span>
                 </div>
               </div>
             </div>
 
             {/* Widget 2: AI PM Card */}
-            <div className="bg-gradient-to-br from-cyan-50 via-white to-cyan-50/20 dark:from-cyan-950/20 dark:via-slate-900 dark:to-cyan-950/10 border border-[#F7E6E4] dark:border-cyan-900 p-5 rounded-[2rem] shadow-xs text-left flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-2xl shadow-xs text-left flex flex-col justify-between min-h-[140px] relative overflow-hidden">
               <div className="flex justify-between items-start gap-3 relative z-10">
                 <div className="space-y-1 max-w-[62%]">
-                  <span className="text-[10.5px] font-extrabold tracking-widest text-[#2D294C] uppercase font-sans">AI PM is active!</span>
-                  <p className="text-[11.5px] text-[#6F6875] dark:text-slate-350 leading-relaxed font-sans font-semibold">
+                  <span className="text-[11px] font-bold tracking-wider text-[#1F4A38] uppercase font-sans">AI PM is active!</span>
+                  <p className="text-[12px] text-[#5F8F6B] leading-relaxed font-sans font-medium">
                     Review automated task recommendations, build breakdowns, and plan sprints.
                   </p>
                 </div>
-                <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 shadow-xs border border-[#F7E6E4] dark:border-cyan-900 animate-float">
+                <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 shadow-xs border border-[#D9D2BF]">
                   <img src="/ai_coach_character.jpg" alt="AI PM Character" className="w-full h-full object-cover" />
                 </div>
               </div>
               <button
                 onClick={() => setActiveTab("ai-coach")}
-                className="w-full py-2.5 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer border-0 flex items-center justify-center gap-1.5 relative z-10"
+                className="w-full py-2.5 bg-[#F2C230] hover:bg-[#dfb128] text-[#12251C] rounded-xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer border-0 flex items-center justify-center gap-1.5 relative z-10"
               >
-                Ask AI PM <Sparkles className="w-3.5 h-3.5 text-white" />
+                Ask AI PM <Sparkles className="w-3.5 h-3.5 text-[#12251C]" />
               </button>
             </div>
 
             {/* Widget 3: Today's Sprint progress ring */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2rem] shadow-xs text-left min-h-[140px] flex items-center">
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-2xl shadow-xs text-left min-h-[140px] flex items-center">
               <div className="flex justify-between items-center gap-4 w-full">
                 <div className="flex flex-col items-center">
-                  <span className="text-[11.5px] font-extrabold text-[#2D294C] dark:text-white mb-2 leading-none block font-heading">Sprint Progress</span>
+                  <span className="text-[12px] font-bold text-[#12251C] mb-2 leading-none block font-sans">Sprint Progress</span>
                   <div className="relative w-16 h-16 flex items-center justify-center">
                     <svg className="w-16 h-16 transform -rotate-90">
-                      <circle cx="32" cy="32" r="26" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="5" fill="transparent" />
-                      <circle cx="32" cy="32" r="26" className="stroke-cyan-500" strokeWidth="5" fill="transparent"
+                      <circle cx="32" cy="32" r="26" className="stroke-[#EBE5D2]" strokeWidth="5" fill="transparent" />
+                      <circle cx="32" cy="32" r="26" className="stroke-[#1F4A38]" strokeWidth="5" fill="transparent"
                         strokeDasharray={2 * Math.PI * 26}
                         strokeDashoffset={2 * Math.PI * 26 * (1 - activeProject.progress / 100)}
                         strokeLinecap="round"
                       />
                     </svg>
                     <div className="absolute text-center font-sans">
-                      <span className="text-[12px] font-heading font-extrabold text-[#2D294C] dark:text-white block leading-none">{activeProject.progress}%</span>
-                      <span className="text-[7px] text-[#9A7F84] block uppercase font-bold tracking-wider mt-0.5">Progress</span>
+                      <span className="text-[13px] font-sans font-bold text-[#12251C] block leading-none">{activeProject.progress}%</span>
+                      <span className="text-[7.5px] text-[#5F8F6B] block uppercase font-bold tracking-wider mt-0.5">Progress</span>
                     </div>
                   </div>
                 </div>
                 
-                <div className="flex-1 space-y-1.5 text-[10.5px] font-sans">
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
-                    <span className="text-slate-500 font-medium">Tasks Done</span>
-                    <span className="font-bold text-cyan-600 font-mono">{completedTasks}/{totalTasks}</span>
+                <div className="flex-1 space-y-1.5 text-[11px] font-sans">
+                  <div className="flex items-center justify-between border-b border-[#D9D2BF]/40 pb-1">
+                    <span className="text-[#5F8F6B] font-medium">Tasks Done</span>
+                    <span className="font-bold text-[#1F4A38]">{completedTasks}/{totalTasks}</span>
                   </div>
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
-                    <span className="text-slate-500 font-medium">Health</span>
-                    <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">{health.label}</span>
+                  <div className="flex items-center justify-between border-b border-[#D9D2BF]/40 pb-1">
+                    <span className="text-[#5F8F6B] font-medium">Health</span>
+                    <span className={`font-bold ${health.color}`}>{health.label}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 font-medium">Overdue</span>
-                    <span className="font-extrabold text-rose-500 uppercase font-mono text-[9px]">{delayedTasks} tasks</span>
+                    <span className="text-[#5F8F6B] font-medium">Overdue</span>
+                    <span className="font-bold text-[#DC2626] text-[10px]">{delayedTasks} tasks</span>
                   </div>
                 </div>
               </div>
@@ -404,16 +427,16 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
           {/* Overdue/Pending alert warning */}
           {delayedTasks > 0 && (
-            <div className="bg-amber-50/30 dark:bg-amber-950/10 border border-amber-100/50 dark:border-amber-900/40 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div className="bg-[#FEF9E6] border border-[#F2C230]/60 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
               <div className="flex gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
-                <p className="text-[12.5px] text-slate-650 dark:text-slate-400 font-medium text-left">
-                  Sprint progress is bottlenecked! There are <span className="font-bold text-slate-900 dark:text-white font-mono">{delayedTasks}</span> delayed task(s) past the deadline.
+                <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0" />
+                <p className="text-[12.5px] text-[#12251C] font-medium text-left">
+                  Sprint progress is bottlenecked! There are <span className="font-bold text-[#B45309]">{delayedTasks}</span> delayed task(s) past the deadline.
                 </p>
               </div>
               <button
                 onClick={() => alert("Alert reminders sent to teammates regarding overdue sprint tasks! 🔔")}
-                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-705 text-white rounded-xl text-[11.5px] font-bold transition-all cursor-pointer shadow-sm border-0"
+                className="px-4 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-[11.5px] font-bold transition-all cursor-pointer shadow-xs border-0"
               >
                 Send Standup Nudge
               </button>
@@ -427,13 +450,13 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
             <div className="lg:col-span-2 space-y-5">
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <h4 className="text-[14px] font-heading font-extrabold text-slate-900 dark:text-white">Sprint Tasks Pipeline</h4>
-                  <span className="text-[11.5px] text-slate-450 font-medium">Select a task to update status & view checklist</span>
+                  <h4 className="text-[14px] font-sans font-bold text-[#12251C]">Sprint Tasks Pipeline</h4>
+                  <span className="text-[11.5px] text-[#5F8F6B] font-normal">Select a task to update status & view checklist</span>
                 </div>
 
                 <div className="space-y-3.5">
                   {activeProject.tasks.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 text-[12.5px] bg-white dark:bg-slate-900">
+                    <div className="text-center py-8 border border-dashed border-[#D9D2BF] rounded-2xl text-[#5F8F6B] text-[12.5px] bg-white">
                       No tasks created for this project yet. Use Kanban Board to add tasks.
                     </div>
                   ) : (
@@ -447,52 +470,48 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                         <div
                           key={task.id}
                           onClick={() => setSelectedTask(task)}
-                          className={`border p-4.5 rounded-[2rem] flex flex-col justify-between gap-3.5 transition-all shadow-[0_1px_3px_rgba(45,41,76,0.02)] hover:shadow-md cursor-pointer text-left ${
-                            isCompleted
-                              ? "bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900/30"
-                              : "bg-[#FCF7F2] dark:bg-slate-900 border-slate-250 dark:border-slate-800"
-                          }`}
+                          className="bg-white border border-[#D9D2BF] p-4.5 rounded-2xl flex flex-col justify-between gap-3.5 transition-all shadow-xs hover:border-[#1F4A38]/40 cursor-pointer text-left"
                         >
                           {/* Upper row: title, priority, status */}
                           <div className="flex items-start justify-between gap-3 text-left min-w-0">
                             <div className="flex items-center gap-3 min-w-0">
                               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all ${
                                 isCompleted
-                                  ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"
-                                  : "bg-cyan-100 dark:bg-cyan-950/40 text-cyan-600"
+                                  ? "bg-[#E8F5E9] text-[#2E7D32]"
+                                  : "bg-[#F4F0E4] text-[#1F4A38]"
                               }`}>
                                 <CheckSquare className="w-5 h-5" />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className={`text-[14px] font-heading font-extrabold block break-words whitespace-normal ${
-                                  isCompleted ? "text-emerald-900 dark:text-emerald-250" : "text-slate-900 dark:text-white"
+                                <span className={`text-[14px] font-sans font-bold block break-words whitespace-normal ${
+                                  isCompleted ? "text-[#2E7D32] line-through" : "text-[#12251C]"
                                 }`}>{task.title}</span>
-                                <span className={`text-[10.5px] font-medium leading-none block mt-1 ${
-                                  isCompleted ? "text-emerald-600/70" : "text-slate-400"
-                                }`}>Category: {task.category} · Assignee: {task.assignedTo || "Unassigned"}</span>
+                                <span className="text-[11px] font-normal leading-none block mt-1 text-[#5F8F6B]">
+                                  Category: {task.category} · Assignee: {task.assignedTo || "Unassigned"}
+                                </span>
                               </div>
                             </div>
 
                             <div className="text-right flex flex-col items-end gap-1.5">
-                              <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded ${getPriorityColor(task.priority)}`}>
+                              <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full ${getPriorityColor(task.priority)}`}>
                                 {task.priority}
                               </span>
-                              <span className={`text-[10px] block font-mono font-bold ${
-                                isCompleted ? "text-emerald-700 dark:text-emerald-450" : "text-slate-450"
+                              <span className={`text-[10px] block font-bold ${
+                                isCompleted ? "text-[#2E7D32]" : "text-[#5F8F6B]"
                               }`}>{task.status}</span>
                             </div>
                           </div>
 
                           {/* Mid row: subtask checklist progress bar */}
                           <div className="space-y-1">
-                            <div className="flex justify-between text-[9.5px] font-bold text-slate-400 font-mono">
+                            <div className="flex justify-between text-[10px] font-semibold text-[#5F8F6B]">
                               <span>Subtasks Completion</span>
                               <span>{checkedSubtasks}/{totalSubtasks} ({checklistPct}%)</span>
                             </div>
-                            <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-[#EBE5D2] h-1.5 rounded-full overflow-hidden">
                               <motion.div
                                 className={`h-full rounded-full ${
-                                  isCompleted ? "bg-emerald-500" : "bg-cyan-500"
+                                  isCompleted ? "bg-[#2E7D32]" : "bg-[#1F4A38]"
                                 }`}
                                 initial={{ width: 0 }}
                                 animate={{ width: `${checklistPct}%` }}
@@ -503,14 +522,14 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
                           {/* Bottom row: messages indicator, date, cheers */}
                           <div className="flex items-center justify-between gap-4 pt-1 flex-wrap" onClick={(e) => e.stopPropagation()}>
-                            <div className="text-[11px] text-slate-400 font-sans flex items-center gap-3">
+                            <div className="text-[11px] text-[#5F8F6B] font-sans flex items-center gap-3">
                               <span className="flex items-center gap-1">
-                                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                                <Calendar className="w-3.5 h-3.5 text-[#5F8F6B]" />
                                 Due {task.deadline}
                               </span>
                               {task.comments.length > 0 && (
-                                <span className="flex items-center gap-1 font-mono">
-                                  <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
+                                <span className="flex items-center gap-1">
+                                  <MessageSquare className="w-3.5 h-3.5 text-[#5F8F6B]" />
                                   {task.comments.length}
                                 </span>
                               )}
@@ -522,7 +541,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                                 onClick={(e) => {
                                   triggerCheer(e);
                                 }}
-                                className="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900 text-rose-500 rounded-xl flex items-center justify-center cursor-pointer shadow-xs transition-all"
+                                className="p-2 bg-[#FBF9F3] hover:bg-[#F4F0E4] border border-[#D9D2BF] text-rose-500 rounded-xl flex items-center justify-center cursor-pointer shadow-xs transition-all"
                                 title="Cheer task progression!"
                               >
                                 <Heart className="w-3.5 h-3.5 fill-current" />
@@ -531,7 +550,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                               {/* Trigger detail/update status view */}
                               <button
                                 onClick={() => setSelectedTask(task)}
-                                className="px-4 py-2 bg-[#2D294C] hover:bg-[#231F3C] text-white text-[11.5px] font-bold rounded-xl transition-all cursor-pointer border-0 shadow-sm"
+                                className="px-4 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] text-[11.5px] font-bold rounded-xl transition-all cursor-pointer border-0 shadow-xs"
                               >
                                 Update Task
                               </button>
@@ -545,17 +564,14 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
               </div>
 
               {/* Log Daily Standup Banner */}
-              <div className="p-6 bg-gradient-to-r from-cyan-105/30 to-cyan-50/10 dark:from-cyan-950/15 dark:to-slate-900 border border-cyan-100/50 dark:border-cyan-950 rounded-[2rem] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-3 opacity-20">
-                  <Sparkles className="w-16 h-16 text-cyan-400" />
-                </div>
+              <div className="p-5 bg-[#FBF9F3] border border-[#D9D2BF] rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative overflow-hidden">
                 <div className="flex items-center gap-4 text-left">
-                  <div className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center border border-cyan-100 dark:border-slate-800 shadow-sm shrink-0">
-                    <Smile className="w-5.5 h-5.5 text-cyan-605" />
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#D9D2BF] flex items-center justify-center shadow-xs shrink-0 text-[#1F4A38]">
+                    <Smile className="w-5.5 h-5.5" />
                   </div>
                   <div>
-                    <p className="text-[13.5px] font-heading font-extrabold text-slate-900 dark:text-white">Daily Sprint Standups Log</p>
-                    <p className="text-[10.5px] text-slate-450 mt-0.5">Sync daily milestones and report active blockers instantly.</p>
+                    <p className="text-[13.5px] font-sans font-bold text-[#12251C]">Daily Sprint Standups Log</p>
+                    <p className="text-[11px] text-[#5F8F6B] mt-0.5">Sync daily milestones and report active blockers instantly.</p>
                   </div>
                 </div>
                 <button
@@ -565,7 +581,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                       alert("Standup submitted successfully! +10 XP contribution points.");
                     }
                   }}
-                  className="px-4 py-2 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-xl text-[12px] font-bold shadow-sm transition-all cursor-pointer border-0 shrink-0"
+                  className="px-4 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-[12px] font-bold shadow-xs transition-all cursor-pointer border-0 shrink-0"
                 >
                   Log Standup
                 </button>
@@ -576,13 +592,13 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
             <div className="space-y-6">
               
               {/* Recharts Area Chart spline */}
-              <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-800 p-5 rounded-[2rem] shadow-[0_1px_3px_rgba(45,41,76,0.02)] space-y-4">
+              <div className="bg-white border border-[#D9D2BF] p-5 rounded-2xl shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-cyan-600" />
-                    <span className="font-heading font-extrabold text-[14px] text-slate-900 dark:text-white">Weekly Activity</span>
+                    <TrendingUp className="w-5 h-5 text-[#1F4A38]" />
+                    <span className="font-sans font-bold text-[14px] text-[#12251C]">Weekly Activity</span>
                   </div>
-                  <span className="text-[9.5px] text-slate-450 font-extrabold uppercase tracking-wider font-mono bg-cyan-50 dark:bg-cyan-950/40 px-2 py-0.5 rounded leading-none">
+                  <span className="text-[9.5px] text-[#1F4A38] font-bold uppercase tracking-wider bg-[#F4F0E4] px-2 py-0.5 rounded leading-none">
                     TASKS DONE
                   </span>
                 </div>
@@ -592,33 +608,33 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                     <AreaChart data={getChartData()} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorActivityProject" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.4}/>
-                          <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0}/>
+                          <stop offset="5%" stopColor="#1F4A38" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#1F4A38" stopOpacity={0.0}/>
                         </linearGradient>
                       </defs>
-                      <XAxis dataKey="name" stroke="#9A7F84" fontSize={9.5} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#9A7F84" fontSize={9.5} tickLine={false} axisLine={false} />
+                      <XAxis dataKey="name" stroke="#5F8F6B" fontSize={9.5} tickLine={false} axisLine={false} />
+                      <YAxis stroke="#5F8F6B" fontSize={9.5} tickLine={false} axisLine={false} />
                       <Tooltip 
                         contentStyle={{ 
-                          backgroundColor: "#FCF7F2", 
-                          borderColor: "#D8CDDA", 
+                          backgroundColor: "#FFFFFF", 
+                          borderColor: "#D9D2BF", 
                           borderRadius: "12px", 
                           fontSize: "11px", 
-                          color: "#2D294C",
+                          color: "#12251C",
                           fontFamily: "Inter" 
                         }} 
                       />
-                      <Area type="monotone" dataKey="count" stroke="#06b6d4" strokeWidth={2.5} fillOpacity={1} fill="url(#colorActivityProject)" />
+                      <Area type="monotone" dataKey="count" stroke="#1F4A38" strokeWidth={2.5} fillOpacity={1} fill="url(#colorActivityProject)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               {/* Project Members Status */}
-              <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-255 dark:border-slate-800 p-5 rounded-[2rem] shadow-[0_1px_3px_rgba(45,41,76,0.02)] space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span className="font-heading font-extrabold text-[14px] text-slate-900 dark:text-white">Active Team Members</span>
-                  <span className="text-[10px] text-slate-400 font-bold">{activeProject.members.length} Members</span>
+              <div className="bg-white border border-[#D9D2BF] p-5 rounded-2xl shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-[#D9D2BF]/40 pb-2">
+                  <span className="font-sans font-bold text-[14px] text-[#12251C]">Active Team Members</span>
+                  <span className="text-[10px] text-[#5F8F6B] font-bold">{activeProject.members.length} Members</span>
                 </div>
                 
                 <div className="space-y-2.5">
@@ -629,23 +645,23 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                     return (
                       <div 
                         key={name}
-                        className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
+                        className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
                           submitted
-                            ? "bg-cyan-50/10 dark:bg-cyan-950/10 border-cyan-100 dark:border-cyan-900/30 text-cyan-800 dark:text-cyan-400"
-                            : "bg-slate-50/50 dark:bg-slate-955/20 border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                            ? "bg-[#FBF9F3] border-[#D9D2BF]"
+                            : "bg-[#FBF9F3]/60 border-[#D9D2BF]/60"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 text-left">
-                          <div className={`w-7.5 h-7.5 rounded-full flex items-center justify-center font-extrabold text-[11px] border ${
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] border ${
                             submitted
-                              ? "bg-cyan-100 border-cyan-250 text-cyan-700 dark:bg-cyan-950"
-                              : "bg-slate-100 border-slate-200 text-slate-500 dark:bg-slate-850 dark:border-slate-800"
+                              ? "bg-[#E8F5E9] border-[#2E7D32] text-[#2E7D32]"
+                              : "bg-[#F4F0E4] border-[#D9D2BF] text-[#5F8F6B]"
                           }`}>
                             {name[0].toUpperCase()}
                           </div>
                           <div className="space-y-0.5">
-                            <span className="text-[12px] font-bold block leading-none">{name}</span>
-                            <span className="text-[9px] font-mono block opacity-60 leading-none mt-0.5">{scoreObj.score} pts · {scoreObj.completed} tasks done</span>
+                            <span className="text-[12px] font-bold text-[#12251C] block leading-none">{name}</span>
+                            <span className="text-[9.5px] text-[#5F8F6B] block leading-none mt-0.5">{scoreObj.score} pts · {scoreObj.completed} tasks done</span>
                           </div>
                         </div>
 
@@ -653,7 +669,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                           {!submitted && name !== user?.name && (
                             <button
                               onClick={() => alert(`Standup reminder nudge notification sent to ${name}! 🔔`)}
-                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-lg text-[9.5px] font-bold uppercase transition-all cursor-pointer border border-rose-100 flex items-center gap-1"
+                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[9.5px] font-bold uppercase transition-all cursor-pointer border border-rose-200 flex items-center gap-1"
                               title={`Nudge ${name}`}
                             >
                               <BellRing className="w-3 h-3" /> Nudge
@@ -667,9 +683,9 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
               </div>
 
               {/* Bottom advisory rocket card */}
-              <div className="p-5 bg-gradient-to-tr from-rose-50/20 to-cyan-50/10 dark:from-cyan-950/10 dark:to-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] flex flex-col items-center justify-center text-center space-y-2 min-h-[140px]">
-                <div className="text-[18px] font-heading font-extrabold text-[#2D294C] dark:text-white leading-none">COLLABORATE. PLAN. WIN.</div>
-                <p className="text-[10.5px] text-slate-450 leading-relaxed max-w-[200px]">Log standups, write unit tests, and help your team win the sprint challenge!</p>
+              <div className="p-5 bg-[#FBF9F3] border border-[#D9D2BF] rounded-2xl flex flex-col items-center justify-center text-center space-y-2 min-h-[130px]">
+                <div className="text-[15px] font-serif font-bold text-[#12251C] tracking-wide">COLLABORATE. PLAN. WIN.</div>
+                <p className="text-[11px] text-[#5F8F6B] leading-relaxed max-w-[200px]">Log standups, write unit tests, and help your team win the sprint challenge!</p>
                 <div className="text-3xl animate-bounce pt-1">🚀</div>
               </div>
             </div>
@@ -679,39 +695,38 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
       {/* Tab Render: Chat */}
       {activeTab === "chat" && (
-        <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-80 rounded-3xl flex flex-col h-[480px]">
+        <div className="bg-white border border-[#D9D2BF] rounded-2xl flex flex-col h-[480px] shadow-xs">
           {/* Header */}
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-left">
-            <MessageSquare className="w-4.5 h-4.5 text-cyan-600" />
-            <span className="font-heading font-extrabold text-[13.5px] text-slate-900 dark:text-white">Project Lounge Chat</span>
+          <div className="p-4 border-b border-[#D9D2BF]/50 flex items-center gap-2 text-left">
+            <MessageSquare className="w-4.5 h-4.5 text-[#1F4A38]" />
+            <span className="font-sans font-bold text-[14px] text-[#12251C]">Project Lounge Chat</span>
           </div>
           
           {/* Messages feed */}
           <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-4">
             {(!activeProject.chat || activeProject.chat.length === 0) ? (
-              <div className="text-center text-slate-450 text-[12px] py-12">No messages. Start the project sync discussion!</div>
+              <div className="text-center text-[#5F8F6B] text-[12px] py-12">No messages. Start the project sync discussion!</div>
             ) : (
               (activeProject.chat || []).map((chat: any, idx: number) => {
                 const isCurrentUser = chat.user === user?.name;
                 const chatTime = chat.time ? new Date(chat.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Just now";
                 return (
                   <div key={idx} className={`flex items-start gap-2.5 ${isCurrentUser ? "flex-row-reverse" : ""}`}>
-                    <div className="w-7 h-7 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-[10.5px] font-extrabold shrink-0 border border-cyan-200 dark:border-cyan-900/50">
+                    <div className="w-7 h-7 rounded-full bg-[#F4F0E4] text-[#1F4A38] border border-[#D9D2BF] flex items-center justify-center text-[10.5px] font-bold shrink-0">
                       {chat.user[0]}
                     </div>
                     <div className={`space-y-0.5 max-w-[70%] ${isCurrentUser ? "text-right" : ""}`}>
-                      <div className="flex items-center gap-1.5 justify-start text-[11px] font-bold text-slate-450">
+                      <div className="flex items-center gap-1.5 justify-start text-[11px] font-semibold text-[#5F8F6B]">
                         <span>{chat.user}</span>
                         <span>·</span>
-                        <span className="font-mono text-[9px] lowercase font-normal">{chatTime}</span>
+                        <span className="text-[9.5px] font-normal">{chatTime}</span>
                       </div>
                       <div 
                         className={`p-3 rounded-2xl text-[12.5px] leading-relaxed text-left inline-block ${
                           isCurrentUser
-                            ? "text-white rounded-tr-none"
-                            : "bg-white dark:bg-slate-955/50 dark:text-slate-350 border border-slate-100 dark:border-slate-80 rounded-tl-none"
+                            ? "bg-[#1F4A38] text-[#F4F0E4] rounded-tr-none"
+                            : "bg-[#FBF9F3] text-[#12251C] border border-[#D9D2BF] rounded-tl-none"
                         }`}
-                        style={isCurrentUser ? { backgroundColor: '#2D294C' } : undefined}
                       >
                         {chat.text}
                       </div>
@@ -724,17 +739,17 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
           </div>
 
           {/* Input form */}
-          <form onSubmit={handleSendChat} className="p-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+          <form onSubmit={handleSendChat} className="p-3 border-t border-[#D9D2BF]/50 flex gap-2">
             <input
               type="text"
               placeholder={`Message project ${activeProject.name}...`}
               value={chatMessage}
               onChange={(e) => setChatMessage(e.target.value)}
-              className="flex-1 bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-cyan-500 dark:text-white"
+              className="flex-1 bg-[#FBF9F3] border border-[#D9D2BF] rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-[#1F4A38] text-[#12251C]"
             />
             <button
               type="submit"
-              className="px-4 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-xl text-[12px] font-bold cursor-pointer transition-colors shadow-xs border-0"
+              className="px-4 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-[12px] font-bold cursor-pointer transition-colors shadow-xs border-0"
             >
               Send
             </button>
@@ -750,55 +765,55 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
           <div className="space-y-6">
             
             {/* AI Advisor Panel */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-80 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
+            <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <Bot className="w-5 h-5 text-cyan-600 shrink-0" />
-                  <span className="font-heading font-extrabold text-[14px] text-slate-950 dark:text-white">AI Project Advisor</span>
+                  <Bot className="w-5 h-5 text-[#1F4A38] shrink-0" />
+                  <span className="font-sans font-bold text-[14px] text-[#12251C]">AI Project Advisor</span>
                 </div>
-                <span className="text-[9.5px] uppercase font-extrabold tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-mono">
+                <span className="text-[9.5px] font-bold tracking-wider text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">
                   Active
                 </span>
               </div>
 
-              <div className="p-4 bg-white dark:bg-slate-955/50 border border-slate-100 dark:border-slate-80 rounded-2xl text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-350 space-y-2 text-left">
-                <p className="font-semibold text-slate-800 dark:text-slate-200">
+              <div className="p-4 bg-[#FBF9F3] border border-[#D9D2BF] rounded-xl text-[12.5px] leading-relaxed text-[#12251C] space-y-2 text-left">
+                <p className="font-semibold text-[#12251C]">
                   {twinInsight ? twinInsight.insight.replace(/habit/gi, "sprint task").replace(/GoalPod/gi, "Project Workspace") : `"Sprint velocity is stable. Rahul is assigned to Backend modules but has two bottlenecking tasks. Shift priority configurations."`}
                 </p>
-                <p className="text-slate-400 dark:text-slate-500 text-[11px]">
+                <p className="text-[#5F8F6B] text-[11px]">
                   {twinInsight ? twinInsight.detail.replace(/check-in/gi, "sprint commits") : "Velocity projections indicate release timeline consistency at 88%."}
                 </p>
               </div>
 
               <button
                 onClick={() => alert(`Sprint Allocator: Task allocations and critical deadlines optimized successfully!`)}
-                className="w-full py-2.5 border border-cyan-100 dark:border-cyan-900 text-cyan-600 hover:bg-cyan-50/30 text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 bg-transparent"
+                className="w-full py-2.5 border border-[#1F4A38] text-[#1F4A38] hover:bg-[#F4F0E4] text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-transparent"
               >
-                <Sparkles className="w-4 h-4 text-cyan-600" />
+                <Sparkles className="w-4 h-4 text-[#1F4A38]" />
                 Optimize Backlog Assignments
               </button>
             </div>
 
             {/* AI Retrospective reflections */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:bg-slate-855 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
+            <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl shadow-xs space-y-4">
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-5 h-5 text-indigo-500 shrink-0" />
-                <span className="font-heading font-extrabold text-[14px] text-slate-955 dark:text-white">Sprint Retrospective reflection</span>
+                <Calendar className="w-5 h-5 text-[#1F4A38] shrink-0" />
+                <span className="font-sans font-bold text-[14px] text-[#12251C]">Sprint Retrospective reflection</span>
               </div>
 
               <div className="space-y-3 text-left">
                 <div className="flex justify-between items-center text-[12.5px]">
-                  <span className="text-slate-500">Sprint Completion Rate:</span>
-                  <span className="font-bold text-emerald-600 font-mono">75%</span>
+                  <span className="text-[#5F8F6B] font-medium">Sprint Completion Rate:</span>
+                  <span className="font-bold text-[#2E7D32]">75%</span>
                 </div>
-                <div className="text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400 font-medium">
+                <div className="text-[12.5px] leading-relaxed text-[#5F8F6B] font-normal">
                   Your project team has completed 75% committed sprint tasks. Backlog velocity is stable. Review bottlenecks typically build on Thursdays as documentation requirements compound.
                 </div>
               </div>
 
               <button
                 onClick={() => alert(`Advisory suggestions:\n- Setup reminder alerts for review approvals on Wednesday evenings.\n- Support Aman on Presentation tasks.\n- Clean up documentation dependencies before Friday release.`)}
-                className="w-full py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-350 text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 border border-slate-200"
+                className="w-full py-2.5 bg-white text-[#12251C] hover:bg-[#FBF9F3] text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 border border-[#D9D2BF]"
               >
                 View PM Suggestions
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -808,35 +823,35 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
           {/* Right Column: AI Sprint Quest Challenge */}
           <div>
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-255 dark:border-slate-80 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4 h-full flex flex-col justify-between">
+            <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl shadow-xs space-y-4 h-full flex flex-col justify-between">
               <div className="space-y-4 text-left">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
-                    <span className="font-heading font-extrabold text-[14px] text-slate-950 dark:text-white">AI Sprint Quest</span>
+                    <Trophy className="w-5 h-5 text-[#F2C230] shrink-0" />
+                    <span className="font-sans font-bold text-[14px] text-[#12251C]">AI Sprint Quest</span>
                   </div>
-                  <span className="text-[10px] uppercase font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] font-bold text-[#12251C] bg-[#FEF9E6] border border-[#F2C230]/40 px-2.5 py-0.5 rounded-full">
                     +200 XP
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h5 className="text-[13.5px] font-bold text-slate-900 dark:text-white">The Zero-Overdue Sprint</h5>
-                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <h5 className="text-[13.5px] font-bold text-[#12251C]">The Zero-Overdue Sprint</h5>
+                  <p className="text-[12.5px] text-[#5F8F6B] leading-relaxed">
                     Successfully complete all active, backlogged, and review-pending sprint tasks without letting any milestone run past its due date.
                   </p>
                 </div>
               </div>
 
               <div className="space-y-4 pt-4">
-                <div className="flex justify-between items-center text-[11px] font-bold text-slate-400 border-t border-slate-50 dark:border-slate-850 pt-3">
+                <div className="flex justify-between items-center text-[11px] font-semibold text-[#5F8F6B] border-t border-[#D9D2BF]/40 pt-3">
                   <span>Difficulty: Hard</span>
                   <span>Ends: Aug 21, 2026</span>
                 </div>
 
                 <button
                   onClick={() => alert("Sprint Quest Accepted! Work collaboratively and win.")}
-                  className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-705 text-white rounded-xl text-[12px] font-bold transition-all cursor-pointer shadow-sm border-0"
+                  className="w-full py-2.5 bg-[#F2C230] hover:bg-[#dfb128] text-[#12251C] rounded-xl text-[12px] font-bold transition-all cursor-pointer shadow-xs border-0"
                 >
                   Accept Sprint Quest
                 </button>
@@ -856,7 +871,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/10 dark:bg-slate-950/25"
+              className="fixed inset-0 bg-[#12251C]/40 backdrop-blur-xs"
               onClick={() => setSelectedTask(null)}
             />
 
@@ -865,67 +880,67 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col max-h-[85vh] relative z-[9999] shadow-2xl overflow-hidden animate-fade-in"
+              className="w-full max-w-2xl bg-white border border-[#D9D2BF] rounded-2xl p-6 flex flex-col max-h-[85vh] relative z-[9999] shadow-2xl overflow-hidden animate-fade-in"
             >
               <div className="flex flex-col h-full overflow-y-auto no-scrollbar pr-1">
                 
                 {/* Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-850">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">Task Details</span>
-                  <button onClick={() => setSelectedTask(null)} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg cursor-pointer">
-                    <X className="w-5 h-5 text-slate-400" />
+                <div className="flex items-center justify-between pb-4 border-b border-[#D9D2BF]/50">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#5F8F6B] font-sans">Task Details</span>
+                  <button onClick={() => setSelectedTask(null)} className="p-1 hover:bg-[#F4F0E4] rounded-lg cursor-pointer text-[#5F8F6B]">
+                    <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <div className="py-6 space-y-6 flex-1 text-left">
                   {/* Title & Description with icon */}
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#F4F0E4] text-[#1F4A38] flex items-center justify-center shrink-0">
                       <CheckSquare className="w-6 h-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[18px] font-heading font-extrabold text-slate-900 dark:text-white leading-normal">
+                      <h3 className="text-[20px] font-serif font-bold text-[#12251C] leading-snug">
                         {selectedTask.title}
                       </h3>
-                      <p className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed mt-2">
+                      <p className="text-[#5F8F6B] text-[13px] leading-relaxed mt-2 font-sans font-normal">
                         {selectedTask.description || "No description provided."}
                       </p>
                     </div>
                   </div>
 
                   {/* Task Settings Grid (2 columns on mobile, 4 columns on desktop/tablet) */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12.5px] border-t border-b border-slate-50 dark:border-slate-850 py-4 font-medium text-slate-500">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12.5px] border-t border-b border-[#D9D2BF]/50 py-4 font-medium text-[#5F8F6B]">
                     <div>
-                      <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-1">Assignee</span>
-                      <span className="text-slate-805 dark:text-slate-200 font-bold">{selectedTask.assignedTo || "Unassigned"}</span>
+                      <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-1">Assignee</span>
+                      <span className="text-[#12251C] font-semibold">{selectedTask.assignedTo || "Unassigned"}</span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-1">Deadline</span>
-                      <span className="text-slate-800 dark:text-slate-200 font-bold font-mono">{selectedTask.deadline || "No deadline"}</span>
+                      <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-1">Deadline</span>
+                      <span className="text-[#12251C] font-semibold">{selectedTask.deadline || "No deadline"}</span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-1">Category</span>
-                      <span className="text-slate-800 dark:text-slate-200 font-bold">{selectedTask.category || "General"}</span>
+                      <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-1">Category</span>
+                      <span className="text-[#12251C] font-semibold">{selectedTask.category || "General"}</span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-1">XP Reward</span>
-                      <span className="text-emerald-600 font-bold font-mono">+{selectedTask.xpReward || 20} XP</span>
+                      <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-1">XP Reward</span>
+                      <span className="text-[#2E7D32] font-bold">+{selectedTask.xpReward || 20} XP</span>
                     </div>
                   </div>
 
                   {/* Priority & Status picker */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-2">Priority</span>
+                      <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-2">Priority</span>
                       <div className="flex items-center gap-2">
                         <span className={`w-3.5 h-3.5 rounded-full ${
-                          selectedTask.priority === "Critical" || selectedTask.priority === "High" ? "bg-amber-500" : "bg-cyan-500"
+                          selectedTask.priority === "Critical" ? "bg-[#DC2626]" : selectedTask.priority === "High" ? "bg-[#D97706]" : "bg-[#2E7D32]"
                         }`} />
-                        <span className="text-slate-800 dark:text-slate-200 font-bold text-[13px]">{selectedTask.priority || "Medium"}</span>
+                        <span className="text-[#12251C] font-bold text-[13px]">{selectedTask.priority || "Medium"}</span>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold mb-2">Update Status</label>
+                      <label className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold mb-2">Update Status</label>
                       <select
                         value={selectedTask.status}
                         onChange={(e) => {
@@ -933,7 +948,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                           updateTaskStatus(activeProject.id, selectedTask.id, newStat);
                           setSelectedTask({ ...selectedTask, status: newStat });
                         }}
-                        className="w-full bg-slate-50 dark:bg-slate-955 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-[13px] font-bold dark:text-white"
+                        className="w-full bg-[#FBF9F3] border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] font-semibold text-[#12251C] focus:outline-none focus:border-[#1F4A38]"
                       >
                         {["Backlog", "To Do", "In Progress", "Review", "Testing", "Done"].map((statusVal) => (
                           <option key={statusVal} value={statusVal}>{statusVal}</option>
@@ -944,12 +959,12 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
 
                   {/* Checklist Subtasks */}
                   <div className="space-y-3">
-                    <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold">Subtasks Checklist</span>
+                    <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold">Subtasks Checklist</span>
                     <div className="space-y-2">
                       {(selectedTask.checklist || []).map((chk, index) => (
                         <label 
                           key={index} 
-                          className="flex items-center gap-2.5 text-[12.5px] cursor-pointer text-slate-655 dark:text-slate-350"
+                          className="flex items-center gap-2.5 text-[12.5px] cursor-pointer text-[#12251C]"
                         >
                           <input
                             type="checkbox"
@@ -962,9 +977,9 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                               );
                               setSelectedTask({ ...selectedTask, checklist: updatedCheck });
                             }}
-                            className="rounded border-slate-200 text-cyan-600 focus:ring-cyan-500 w-4.5 h-4.5 cursor-pointer"
+                            className="rounded border-[#D9D2BF] text-[#1F4A38] focus:ring-[#1F4A38] w-4.5 h-4.5 cursor-pointer"
                           />
-                          <span className={chk.completed ? "line-through text-slate-400 font-medium" : "font-medium"}>
+                          <span className={chk.completed ? "line-through text-[#5F8F6B]/60 font-medium" : "font-medium text-[#12251C]"}>
                             {chk.item}
                           </span>
                         </label>
@@ -991,21 +1006,21 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                         type="text"
                         name="subtaskText"
                         placeholder="+ Add a subtask"
-                        className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-cyan-500 dark:text-white"
+                        className="flex-1 bg-[#FBF9F3] border border-[#D9D2BF] rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-[#1F4A38] text-[#12251C]"
                       />
-                      <button type="submit" className="px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-[12.5px] font-bold cursor-pointer border-0">
+                      <button type="submit" className="px-4 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-[12.5px] font-bold cursor-pointer border-0">
                         Add
                       </button>
                     </form>
                   </div>
 
                   {/* Comments Box */}
-                  <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-850/50">
-                    <span className="block text-[11px] text-slate-400 uppercase tracking-wider font-bold">Comments ({(selectedTask.comments || []).length})</span>
+                  <div className="space-y-4 pt-4 border-t border-[#D9D2BF]/50">
+                    <span className="block text-[11px] text-[#5F8F6B] uppercase tracking-wider font-bold">Comments ({(selectedTask.comments || []).length})</span>
                     
                     {/* Add Comment */}
                     <form onSubmit={handleAddComment} className="flex gap-2 items-center">
-                      <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-[11px] shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-[#F4F0E4] text-[#1F4A38] flex items-center justify-center font-bold text-[11px] shrink-0">
                         {(user?.name || "User")[0]}
                       </div>
                       <input
@@ -1013,9 +1028,9 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                         placeholder="Add a comment..."
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
-                        className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-250 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-cyan-500 dark:text-white"
+                        className="flex-1 bg-[#FBF9F3] border border-[#D9D2BF] rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-[#1F4A38] text-[#12251C]"
                       />
-                      <button type="submit" className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-[12.5px] font-bold cursor-pointer shrink-0 border-0 flex items-center justify-center">
+                      <button type="submit" className="px-4 py-2 bg-[#1F4A38] hover:bg-[#16382A] text-[#F4F0E4] rounded-xl text-[12.5px] font-bold cursor-pointer shrink-0 border-0 flex items-center justify-center">
                         Send
                       </button>
                     </form>
@@ -1023,17 +1038,17 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                     {/* Comments list feed */}
                     <div className="space-y-3 max-h-48 overflow-y-auto no-scrollbar pr-1">
                       {(selectedTask.comments || []).map((c, i) => (
-                        <div key={i} className="flex gap-2.5 text-[12px] bg-slate-50/50 dark:bg-slate-950/20 p-2.5 rounded-xl border border-slate-100 dark:border-slate-850">
-                          <div className="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-[10px] shrink-0">
+                        <div key={i} className="flex gap-2.5 text-[12px] bg-[#FBF9F3] p-2.5 rounded-xl border border-[#D9D2BF]">
+                          <div className="w-6 h-6 rounded-full bg-[#F4F0E4] text-[#1F4A38] flex items-center justify-center font-bold text-[10px] shrink-0">
                             {c.user ? c.user[0] : "U"}
                           </div>
                           <div>
-                            <div className="flex items-center gap-1.5 font-bold text-slate-400 text-[10.5px]">
+                            <div className="flex items-center gap-1.5 font-bold text-[#5F8F6B] text-[10.5px]">
                               <span>{c.user || "User"}</span>
                               <span>·</span>
-                              <span className="font-normal font-mono text-[9.5px]">{c.date || "Just now"}</span>
+                              <span className="font-normal text-[9.5px]">{c.date || "Just now"}</span>
                             </div>
-                            <p className="text-slate-655 dark:text-slate-350 leading-relaxed font-medium mt-0.5">{c.text}</p>
+                            <p className="text-[#12251C] leading-relaxed font-medium mt-0.5">{c.text}</p>
                           </div>
                         </div>
                       ))}
@@ -1043,7 +1058,7 @@ export default function ProjectDashboard({ onOpenCreateProject, onOpenJoinProjec
                 </div>
 
                 {/* Footer with Created/Updated info */}
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-850/50 text-[10.5px] text-slate-400 flex justify-between">
+                <div className="pt-4 border-t border-[#D9D2BF]/50 text-[10.5px] text-[#5F8F6B] flex justify-between">
                   <span>Activity: {selectedTask.lastActivity || "Created recently"}</span>
                 </div>
 

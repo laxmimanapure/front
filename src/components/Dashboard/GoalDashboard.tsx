@@ -1,10 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGoalPod } from "../../context/GoalPodContext";
-import { Target, Flame, Bot, Trophy, Calendar, Sparkles, CheckSquare, MessageSquare, Plus, BellRing, ShieldAlert, ArrowRight, X, Heart, Smile, TrendingUp } from "lucide-react";
+import { 
+  Target, Flame, Bot, Trophy, Calendar, Sparkles, CheckSquare, 
+  MessageSquare, Plus, BellRing, ShieldAlert, ArrowRight, X, Heart, 
+  MoreHorizontal, Trash2, Check
+} from "lucide-react";
 import { aiService } from "../../services/ai";
 import { podsService } from "../../services/pods";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 interface GoalDashboardProps {
   onOpenCheckIn: (goalId?: string) => void;
@@ -37,6 +41,22 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
   const [hasFetchedTwin, setHasFetchedTwin] = useState(false);
   const [checkIns, setCheckIns] = useState<any[]>([]);
   const [cheers, setCheers] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    if (isMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     if (activeTab === "chat" && chatEndRef.current) {
@@ -68,7 +88,7 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
     }
   }, [activePodId, activeTab, twinInsight, hasFetchedTwin]);
 
-  // Fetch check-ins list dynamically for actual weekly activity spline charts and goal avatar lists
+  // Fetch check-ins list dynamically for actual weekly activity charts
   useEffect(() => {
     if (!activePod) return;
     let active = true;
@@ -95,7 +115,7 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
   };
 
   const getChartData = () => {
-    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dayLetters = ["S", "M", "T", "W", "T", "F", "S"];
     const chartData = [];
     
     // Group counts for the last 7 days dynamically
@@ -103,12 +123,15 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
       const d = new Date();
       d.setDate(d.getDate() - i);
       const dateStr = d.toLocaleDateString("sv", { timeZone: "Asia/Kolkata" });
-      const dayName = days[d.getDay()];
+      const letter = dayLetters[d.getDay()];
+      const dayFullName = d.toLocaleDateString("en-US", { weekday: "short" });
       
       const count = checkIns.filter(c => c.dateString === dateStr).length;
       chartData.push({
-        name: dayName,
-        count: count
+        name: letter,
+        fullName: dayFullName,
+        count: count,
+        displayCount: Math.max(count, 0.4) // minimum stub height so zero values are always visible
       });
     }
     return chartData;
@@ -116,13 +139,13 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
 
   if (!activePod) {
     return (
-      <div className="border border-dashed border-slate-200 dark:border-slate-800 p-12 text-center rounded-3xl space-y-4 bg-white dark:bg-slate-900 max-w-4xl mx-auto">
-        <Target className="w-10 h-10 text-slate-400 mx-auto animate-pulse" />
-        <h4 className="text-[15px] font-heading font-extrabold text-slate-900 dark:text-white">No active Pod selected.</h4>
-        <p className="text-slate-400 text-[13px] mb-4">Create your first accountability pod or join an existing one using an invite code.</p>
+      <div className="border border-dashed border-[#D9D2BF] p-12 text-center rounded-2xl space-y-4 bg-white max-w-4xl mx-auto shadow-xs">
+        <Target className="w-10 h-10 text-[#1F4A38] mx-auto animate-pulse" />
+        <h4 className="text-[17px] font-sans font-bold text-[#1F4A38]">No active Pod selected.</h4>
+        <p className="text-[#12251C]/70 text-[13px] mb-4 font-sans">Create your first accountability pod or join an existing one using an invite code.</p>
         <div className="flex justify-center gap-3">
-          <button onClick={onOpenCreatePod} className="px-4 py-2 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-xl text-[12.5px] font-bold cursor-pointer border-0 shadow-sm transition-all">+ Create Pod</button>
-          <button onClick={onOpenJoinPod} className="px-4 py-2 border border-slate-300 text-slate-700 dark:text-slate-300 rounded-xl text-[12.5px] font-bold cursor-pointer bg-transparent transition-all hover:bg-slate-50">Join Pod</button>
+          <button onClick={onOpenCreatePod} className="px-5 py-2.5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[12.5px] font-bold cursor-pointer border-0 transition-all shadow-xs">+ Create Pod</button>
+          <button onClick={onOpenJoinPod} className="px-5 py-2.5 border border-[#1F4A38] text-[#1F4A38] hover:bg-[#1F4A38] hover:text-[#F4F0E4] rounded-full text-[12.5px] font-bold cursor-pointer bg-transparent transition-all">Join Pod</button>
         </div>
       </div>
     );
@@ -135,14 +158,11 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
     setChatMessage("");
   };
 
-  return (
-    <div className="space-y-6 animate-fade-in w-full max-w-7xl mx-auto relative min-w-0">
-      
-      {/* Tiny decorative floating sparkles in empty zones */}
-      <div className="absolute top-[22%] left-[43%] w-3 h-3 text-purple-250 animate-pulse pointer-events-none opacity-40 select-none hidden lg:block">✦</div>
-      <div className="absolute top-[68%] left-[2%] w-2 h-2 text-rose-350 animate-ping pointer-events-none opacity-30 select-none hidden lg:block">✦</div>
-      <div className="absolute top-[12%] right-[32%] w-4 h-4 text-amber-355 animate-bounce pointer-events-none opacity-45 select-none hidden lg:block">✦</div>
+  const greetingName = user?.name ? user.name.split(" ")[0] : "laxmi";
 
+  return (
+    <div className="space-y-3.5 sm:space-y-4 animate-fade-in w-full max-w-7xl mx-auto relative min-w-0">
+      
       {/* Floating cheer hearts container */}
       <AnimatePresence>
         {cheers.map((cheer) => (
@@ -152,578 +172,590 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
             animate={{ opacity: 0, scale: 1.5, y: cheer.y - 80, rotate: 15 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
-            className="fixed z-50 pointer-events-none text-rose-500 text-2xl"
+            className="fixed z-50 pointer-events-none text-2xl"
           >
-            ❤️
+            💛
           </motion.div>
         ))}
       </AnimatePresence>
 
-      {/* Pod Selector Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F7E6E4] dark:border-slate-800 pb-5">
-        <div className="flex flex-col xs:flex-row items-start xs:items-center gap-4 text-left">
-          <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-purple-500 via-purple-600 to-rose-400 flex items-center justify-center text-white shrink-0 shadow-[0_4px_12px_rgba(147,51,234,0.15)]">
-            <Target className="w-6.5 h-6.5 text-white animate-pulse" />
+      {/* 1. Page Header (Pod name is main H1, muted greeting above, no emoji) */}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 pt-1">
+        <div className="text-left space-y-1">
+          {/* Small muted greeting line ABOVE */}
+          <p className="text-xs sm:text-[13px] text-[#12251C]/70 font-sans font-medium">
+            Good to see you, {greetingName.toLowerCase()}
+          </p>
+
+          {/* Main H1: Pod Name in serif + Category Tag */}
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-[#12251C] leading-none tracking-tight">
+              {activePod.name}
+            </h1>
+            <span className="bg-[#EBE5D2] text-[#12251C] text-[11px] font-sans font-bold px-2.5 py-0.5 rounded-full border border-[#D9D2BF]">
+              {activePod.category}
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-[20px] font-heading font-extrabold text-[#2D294C] dark:text-white leading-none tracking-tight">{activePod.name}</h3>
-              <span className="text-[9.5px] uppercase tracking-wider bg-[#F7E6E4] px-2.5 py-1 rounded-full font-extrabold text-rose-600 dark:text-rose-400 font-sans border border-[#F7E6E4]/40">
-                {activePod.category}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-2 font-sans flex-wrap">
-              <span className="text-[12px] text-[#9A7F84] font-medium leading-none">{activePod.description}</span>
-              {activePod.description && <span className="w-1 h-1 rounded-full bg-[#CEB5C3] hidden sm:inline" />}
-              <span className="text-[11.5px] font-bold text-[#6F6875] leading-none">Invite Code:</span>
-              <span className="text-[11px] font-bold font-mono text-[#2D294C] bg-[#FCF7F2] dark:bg-slate-950/40 px-2.5 py-1 rounded-xl border border-[#F7E6E4] select-all leading-none" title="Double click to select">
-                {activePod.inviteCode}
-              </span>
-              <button onClick={() => { navigator.clipboard.writeText(activePod.inviteCode); alert("Invite code copied to clipboard!"); }} className="px-2.5 py-1 bg-white hover:bg-slate-50 border border-[#CEB5C3] text-[10px] font-bold text-[#2D294C] hover:underline cursor-pointer rounded-xl transition-all shadow-xs leading-none">Copy</button>
-            </div>
+
+          {/* Description, invite code and copy */}
+          <div className="flex items-center gap-2 pt-0.5 text-xs text-[#12251C]/75 font-sans flex-wrap">
+            {activePod.description && <span>{activePod.description}</span>}
+            {activePod.description && <span>·</span>}
+            <span>Invite code</span>
+            <span className="bg-white px-2.5 py-0.5 rounded-md border border-[#D9D2BF] font-bold text-[#12251C] select-all">
+              {activePod.inviteCode}
+            </span>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(activePod.inviteCode);
+                alert("Invite code copied to clipboard!");
+              }}
+              className="text-xs font-bold text-[#1F4A38] hover:underline cursor-pointer bg-transparent border-0"
+            >
+              Copy
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-3 w-full sm:w-auto shrink-0">
+        {/* Compact Pod Switcher & Action Menu */}
+        <div className="flex items-center gap-2 shrink-0 self-start md:self-auto pt-1">
           <select
             value={activePodId || ""}
             onChange={(e) => setActivePodId(e.target.value)}
-            className="w-full xs:w-auto bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 rounded-2xl px-4 py-2.5 text-[12.5px] font-bold text-[#2D294C] dark:text-white focus:outline-none focus:border-purple-500 shadow-xs cursor-pointer"
+            className="bg-white border border-[#D9D2BF] rounded-full px-3.5 py-1.5 text-xs font-bold text-[#12251C] focus:outline-none focus:border-[#1F4A38] shadow-xs cursor-pointer font-sans"
           >
             {pods.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
           </select>
-          <div className="flex items-center gap-2 flex-wrap xs:flex-nowrap w-full xs:w-auto">
+
+          <button
+            onClick={onOpenCreatePod}
+            className="px-4 py-1.5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-xs font-bold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer border-0 font-sans"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#F4F0E4]" />
+            <span>Create pod</span>
+          </button>
+
+          {/* "..." Pod Actions Menu */}
+          <div className="relative" ref={menuRef}>
             <button
-              onClick={onOpenCreatePod}
-              className="flex-1 xs:flex-initial px-4 py-2.5 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer shrink-0 border-0 flex items-center justify-center gap-1"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className="w-8.5 h-8.5 rounded-full bg-white hover:bg-[#EBE5D2] border border-[#D9D2BF] flex items-center justify-center text-[#12251C] cursor-pointer shadow-xs transition-all"
+              title="More actions"
             >
-              <Plus className="w-4.5 h-4.5 text-white" /> Create Pod
+              <MoreHorizontal className="w-4 h-4" />
             </button>
-            <button
-              onClick={onOpenJoinPod}
-              className="flex-1 xs:flex-initial px-4 py-2.5 border border-[#CEB5C3] text-[#2D294C] dark:text-slate-300 rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer shrink-0 bg-white hover:bg-[#F7E6E4]/45 flex items-center justify-center"
-            >
-              Join Pod
-            </button>
-            {activePod.isOwner && (
-              <button
-                onClick={() => {
-                  if (confirm(`Are you sure you want to delete the pod "${activePod.name}"? This action is permanent and will delete all associated goals and check-ins.`)) {
-                    deletePod(activePod.id);
-                  }
-                }}
-                className="flex-1 xs:flex-initial px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer shrink-0 border-0 flex items-center justify-center"
-              >
-                Delete Pod
-              </button>
+            {isMenuOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white border border-[#D9D2BF] rounded-2xl shadow-lg py-1.5 z-30 font-sans">
+                <button
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onOpenJoinPod();
+                  }}
+                  className="w-full px-4 py-2 text-left text-xs font-bold text-[#12251C] hover:bg-[#EBE5D2]/50 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+                >
+                  <Plus className="w-3.5 h-3.5 text-[#1F4A38]" /> Join pod
+                </button>
+                {activePod.isOwner && (
+                  <button
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      if (
+                        confirm(
+                          `Are you sure you want to delete the pod "${activePod.name}"? This action is permanent and will delete all associated goals and check-ins.`
+                        )
+                      ) {
+                        deletePod(activePod.id);
+                      }
+                    }}
+                    className="w-full px-4 py-2 text-left text-xs font-bold text-[#BC4B4B] hover:bg-[#BC4B4B]/10 flex items-center gap-2 cursor-pointer border-0 bg-transparent border-t border-[#D9D2BF]/40"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-[#BC4B4B]" /> Delete pod
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Tab Selection */}
-      <div className="flex border-b border-[#F7E6E4] dark:border-slate-800 text-[13px] font-bold text-[#6F6875] relative z-0 overflow-x-auto no-scrollbar flex-nowrap whitespace-nowrap w-full max-w-full">
+      {/* 2. Streak at Risk Banner (Slim strip max 48px, pale butter background, solid green button/chip) */}
+      {activePod.members.some((m) => !m.checkedInToday) && (
+        <div className="bg-[#FEF9E6] border border-[#F2C230]/50 px-4 py-2 rounded-xl flex items-center justify-between gap-3 text-xs text-[#1F4A38] min-h-[44px] max-h-[48px] shadow-xs font-sans">
+          <div className="flex items-center gap-2 truncate">
+            <ShieldAlert className="w-4 h-4 text-[#B26A00] shrink-0" />
+            <span className="truncate">
+              Streak at risk: a pod member hasn't checked in today. Rescue tokens {activePod.rescueTokens}/3
+            </span>
+          </div>
+
+          {activePod.rescueSessionActive ? (
+            <div className="px-3 py-1 bg-[#5F8F6B]/20 text-[#1F4A38] border border-[#5F8F6B]/40 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0">
+              <Check className="w-3.5 h-3.5 text-[#1F4A38]" />
+              <span>Rescue active</span>
+            </div>
+          ) : (
+            <button
+              onClick={() => startStreakRescue(activePod.id)}
+              disabled={activePod.rescueTokens <= 0}
+              className="px-4 py-1.5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-xs font-bold shadow-xs transition-all disabled:opacity-50 cursor-pointer border-0 shrink-0"
+            >
+              Deploy rescue
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 3. Hero Card: Deep green card with reduced height, bold sans streak, vertical dividers */}
+      <div className="bg-[#1B4332] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-[#2E6A52]/40 relative overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center md:divide-x md:divide-white/15">
+          
+          {/* Section 1: SHARED TEAM STREAK (5 cols, bold sans streak >= 56px, member chips) */}
+          <div className="md:col-span-5 space-y-2.5 text-left md:pr-6">
+            <span className="text-[#F2C230] text-[11px] font-bold tracking-wider uppercase font-sans block">
+              SHARED TEAM STREAK
+            </span>
+
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#F2C230] flex items-center justify-center text-[#12251C] shadow-xs shrink-0">
+                <Flame className="w-6 h-6 fill-current text-[#12251C]" />
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-5xl sm:text-6xl font-sans font-black text-white leading-none tracking-tight tabular-nums">
+                  {activePod.sharedStreak}
+                </span>
+                <div className="flex flex-col justify-center text-left leading-tight text-white/80 text-xs font-sans font-bold">
+                  <span>days</span>
+                  <span>streak</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Member chips with yellow streak number */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 font-sans">
+              {activePod.members.map((member) => (
+                <div key={member.userId || member.name} className="flex items-center gap-1 bg-white/10 px-2.5 py-0.5 rounded-full text-xs text-white">
+                  <span>{member.name}</span>
+                  <span className="font-bold text-[#F2C230]">{member.streak}d</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Section 2: Progress ring (4 cols, stacked stats) */}
+          <div className="md:col-span-4 md:px-6">
+            {(() => {
+              const overallProgress = activePod.goals.length > 0 
+                ? Math.round(activePod.goals.reduce((acc, g) => acc + g.completionRate, 0) / activePod.goals.length)
+                : 0;
+              const habitsDoneCount = activePod.goals.filter(g => g.completedToday).length;
+              const habitsTotalCount = activePod.goals.length;
+              const focusHours = (habitsDoneCount * 0.5 + 1.0).toFixed(1);
+
+              return (
+                <div className="flex items-center justify-around gap-4 font-sans">
+                  <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
+                    <svg className="w-20 h-20 transform -rotate-90">
+                      <circle cx="40" cy="40" r="32" className="stroke-white/15" strokeWidth="6" fill="transparent" />
+                      <circle cx="40" cy="40" r="32" className="stroke-[#F2C230]" strokeWidth="6" fill="transparent"
+                        strokeDasharray={2 * Math.PI * 32}
+                        strokeDashoffset={2 * Math.PI * 32 * (1 - overallProgress / 100)}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute text-center">
+                      <span className="text-lg font-sans font-bold text-white block leading-none">{overallProgress}%</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 text-left text-xs text-white/90">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-white/70">Habits</span>
+                      <span className="font-bold text-white tabular-nums">{habitsDoneCount}/{habitsTotalCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-white/70">Focus</span>
+                      <span className="font-bold text-white tabular-nums">{focusHours}h</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-white/70">Energy</span>
+                      <span className="font-bold text-[#F2C230]">High</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Section 3: AI COACH (3 cols, butter yellow CTA button) */}
+          <div className="md:col-span-3 text-left space-y-1.5 md:pl-6 font-sans">
+            <span className="text-[#F2C230] text-[11px] font-bold tracking-wider uppercase block">
+              AI COACH
+            </span>
+            <p className="text-xs text-white/85 leading-snug">
+              Nudges and strategy for your team.
+            </p>
+            <div className="pt-2">
+              <button
+                onClick={() => setActiveTab("ai-coach")}
+                className="w-full py-2.5 px-4 bg-[#F2C230] hover:bg-[#e5b520] text-[#12251C] font-bold rounded-full text-xs shadow-sm transition-all hover:scale-[1.01] cursor-pointer border-0"
+              >
+                Ask AI coach
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* 4. Tab Navigation (Clean sans headings) */}
+      <div className="flex border-b border-[#D9D2BF] text-xs font-bold text-[#12251C]/70 relative z-0 overflow-x-auto no-scrollbar flex-nowrap whitespace-nowrap w-full">
         {(["overview", "chat", "ai-coach"] as const).map((tab) => {
-          const tabLabel = tab === "ai-coach" ? "AI Coach & Insights" : tab === "chat" ? "Lounge Chat" : "Habits Overview";
+          const tabLabel = tab === "ai-coach" ? "AI coach and insights" : tab === "chat" ? "Lounge chat" : "Habits overview";
           const isActive = activeTab === tab;
           return (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-3 transition-all relative capitalize cursor-pointer font-sans border-0 bg-transparent flex items-center gap-1.5 shrink-0 ${
-                isActive ? "text-[#2D294C] dark:text-purple-400 font-extrabold" : "hover:text-[#2D294C]/70"
+              className={`px-4 py-2.5 transition-all relative cursor-pointer font-sans border-0 bg-transparent flex items-center gap-1.5 shrink-0 ${
+                isActive ? "text-[#1F4A38] font-bold text-[13px]" : "hover:text-[#1F4A38]"
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="activeGoalTabLine"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2D294C] dark:bg-purple-400"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1F4A38]"
                   transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 />
               )}
               {tabLabel}
-              {isActive && <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" />}
             </button>
           );
         })}
       </div>
 
-      {/* Tab Render: Overview */}
+      {/* Tab Content: Habits Overview (Compact 2-Column Layout, First Card visible on 1080p) */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-0.5">
           
-          {/* Top Row: 3 visual reference widgets */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-               {/* Widget 1: Shared Team Streak */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2rem] shadow-xs text-left flex flex-col justify-between min-h-[140px]">
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                <div className="space-y-3 flex-1 w-full">
-                  <div className="flex items-center gap-2">
-                    <Flame className="w-5 h-5 text-orange-500 fill-current animate-bounce" />
-                    <span className="font-heading font-extrabold text-[14px] text-[#2D294C] dark:text-white">Shared Team Streak</span>
-                  </div>
-                  
-                  {/* Member avatars with check-in rings */}
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    {activePod.members.map((member) => (
-                      <div key={member.userId || member.name} className="relative group flex flex-col items-center">
-                        <div className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-extrabold text-[11px] transition-all ${
-                          member.checkedInToday
-                            ? "bg-emerald-550/10 dark:bg-emerald-950 border-emerald-450 text-emerald-700 dark:text-emerald-300 ring-4 ring-emerald-500/10"
-                            : "bg-slate-100 dark:bg-slate-800 border-[#D8CDDA] text-[#6F6875] dark:text-slate-400"
-                        }`}>
-                          {member.name[0].toUpperCase()}
-                        </div>
-                        <div className="text-center mt-1">
-                          <span className="text-[9.5px] font-bold text-[#6F6875] dark:text-slate-300 block truncate max-w-[50px] leading-none">{member.name}</span>
-                          <span className="text-[8px] font-mono text-[#9A7F84] block leading-none mt-0.5">{member.streak}d</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Floating Streak Fireball */}
-                <div className="flex flex-row sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shrink-0 w-full sm:w-auto relative border-t sm:border-t-0 border-slate-200/60 dark:border-slate-800/40 pt-3 sm:pt-0 mt-3 sm:mt-0">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 sm:w-13 sm:h-13 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center shadow-[0_6px_16px_rgba(249,115,22,0.15)] animate-pulse relative">
-                      <Flame className="w-5.5 h-5.5 sm:w-7 sm:h-7 text-white fill-current" />
-                      <span className="absolute -top-1 -right-1 text-[10px] sm:text-xs animate-bounce select-none">✨</span>
-                      <motion.div
-                        animate={{ scale: [1, 1.15, 1] }}
-                        transition={{ repeat: Infinity, duration: 2 }}
-                        className="absolute inset-0 rounded-full bg-orange-400/25 -z-10"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-sm sm:text-md font-heading font-extrabold text-orange-605 dark:text-orange-400 block font-mono leading-none">
-                        {activePod.sharedStreak} Day{activePod.sharedStreak !== 1 && "s"}
-                      </span>
-                      <span className="text-[8.5px] text-[#9A7F84] block mt-1 font-bold sm:hidden">Active Streak</span>
-                    </div>
-                  </div>
-                  <span className="text-[8.5px] text-[#9A7F84] block mt-1.5 font-bold hidden sm:block">Keep it going! ✨</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Widget 2: AI Coach Card */}
-            <div className="bg-gradient-to-br from-purple-50 via-white to-purple-50/20 dark:from-purple-950/20 dark:via-slate-900 dark:to-purple-950/10 border border-[#F7E6E4] dark:border-purple-900 p-5 rounded-[2rem] shadow-xs text-left flex flex-col justify-between min-h-[140px] relative overflow-hidden">
-              <div className="flex justify-between items-start gap-3 relative z-10">
-                <div className="space-y-1 max-w-[62%]">
-                  <span className="text-[10.5px] font-extrabold tracking-widest text-[#2D294C] uppercase font-sans">AI COACH IS HERE!</span>
-                  <p className="text-[11.5px] text-[#6F6875] dark:text-slate-350 leading-relaxed font-sans font-semibold">
-                    Get personalized nudges, insights and motivation tailored for your team.
-                  </p>
-                </div>
-                <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 shadow-xs border border-[#F7E6E4] dark:border-purple-900 animate-float">
-                  <img src="/ai_coach_character.jpg" alt="AI Coach Character" className="w-full h-full object-cover" />
-                </div>
-              </div>
+          {/* LEFT COLUMN: Active habits and goals (about 2/3: 8 cols) */}
+          <div className="lg:col-span-8 space-y-3.5">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-sans font-bold text-[#12251C]">Active habits and goals</h3>
               <button
-                onClick={() => setActiveTab("ai-coach")}
-                className="w-full max-w-full py-2.5 px-4 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-2xl text-[12.5px] font-bold shadow-xs transition-all cursor-pointer border-0 flex items-center justify-center gap-1.5 relative z-10 box-border truncate"
+                onClick={onOpenCreateGoal}
+                className="px-3.5 py-1.5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-xs font-bold flex items-center gap-1 cursor-pointer border-0 shadow-xs transition-all font-sans"
               >
-                Ask AI Coach ✨
+                <Plus className="w-3.5 h-3.5 text-[#F4F0E4]" />
+                <span>Add goal</span>
               </button>
             </div>
 
-            {/* Widget 3: Today's Progress ring */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2rem] shadow-xs text-left min-h-[140px] flex items-center">
-              {(() => {
-                const overallProgress = activePod.goals.length > 0 
-                  ? Math.round(activePod.goals.reduce((acc, g) => acc + g.completionRate, 0) / activePod.goals.length)
-                  : 0;
-                const habitsDoneCount = activePod.goals.filter(g => g.completedToday).length;
-                const habitsTotalCount = activePod.goals.length;
-                const focusHours = (habitsDoneCount * 0.5 + 1.0).toFixed(1);
-                return (
-                  <div className="flex justify-between items-center gap-4 w-full">
-                    <div className="flex flex-col items-center">
-                      <span className="text-[11.5px] font-extrabold text-[#2D294C] dark:text-white mb-2 leading-none block font-heading">Today's Progress</span>
-                      <div className="relative w-16 h-16 flex items-center justify-center">
-                        <svg className="w-16 h-16 transform -rotate-90">
-                          <circle cx="32" cy="32" r="26" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="5" fill="transparent" />
-                          <circle cx="32" cy="32" r="26" className="stroke-purple-500" strokeWidth="5" fill="transparent"
-                            strokeDasharray={2 * Math.PI * 26}
-                            strokeDashoffset={2 * Math.PI * 26 * (1 - overallProgress / 100)}
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <div className="absolute text-center font-sans">
-                          <span className="text-[12px] font-heading font-extrabold text-[#2D294C] dark:text-white block leading-none">{overallProgress}%</span>
-                          <span className="text-[7px] text-[#9A7F84] block uppercase font-bold tracking-wider mt-0.5">Overall</span>
+            <div className="space-y-3">
+              {activePod.goals.length === 0 ? (
+                <div className="text-center py-10 border border-dashed border-[#D9D2BF] rounded-xl text-[#12251C]/60 text-xs bg-white shadow-xs font-sans">
+                  No goals defined yet. Click "Add goal" to create your first habit.
+                </div>
+              ) : (
+                activePod.goals.map((goal) => {
+                  const todayStr = new Date().toLocaleDateString("sv", { timeZone: "Asia/Kolkata" });
+                  const checkedInMembers = activePod.members.filter((m) => {
+                    return checkIns.some(
+                      (c) => c.goalId === goal.id && c.userId === m.userId && c.dateString === todayStr
+                    );
+                  });
+
+                  return (
+                    <div
+                      key={goal.id}
+                      className="bg-white border border-[#D9D2BF] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between gap-2.5 transition-all shadow-xs hover:border-[#1F4A38]/50"
+                    >
+                      {/* Top Row: Check Circle + Title & Badges + Streak */}
+                      <div className="flex items-start justify-between gap-3 text-left">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          {/* Large Check Circle */}
+                          <button
+                            onClick={() => onOpenCheckIn(goal.id)}
+                            disabled={goal.completedToday}
+                            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 transition-all cursor-pointer border-2 ${
+                              goal.completedToday
+                                ? "bg-[#1F4A38] text-white border-[#1F4A38] cursor-default shadow-xs"
+                                : "border-stone-300 hover:border-[#1F4A38] bg-transparent text-transparent hover:text-[#1F4A38]/40"
+                            }`}
+                            title={goal.completedToday ? "Completed today" : "Click to check in"}
+                          >
+                            <CheckSquare className="w-4 h-4" />
+                          </button>
+
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-sans text-sm sm:text-base font-bold text-[#12251C] leading-snug break-words">
+                              {goal.title}
+                            </h4>
+                            <div className="flex items-center gap-2 mt-1 flex-wrap font-sans">
+                              <span className="bg-[#EBE5D2] text-[#12251C] px-2.5 py-0.5 rounded-full text-[11px] font-medium">
+                                {goal.frequency}
+                              </span>
+                              <span className="bg-[#FEF9E6] text-[#12251C] px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-[#F2C230]/40">
+                                {goal.streak}d streak
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0 font-sans flex items-center gap-3">
+                          <span className="text-xs font-bold text-[#12251C]/70 block leading-none">
+                            {goal.completionRate}% done
+                          </span>
+                          <button
+                            onClick={() => onOpenCheckIn(goal.id)}
+                            disabled={goal.completedToday}
+                            className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer border-0 shadow-xs font-sans ${
+                              goal.completedToday
+                                ? "bg-[#EBE5D2] text-[#1F4A38] border border-[#D9D2BF] pointer-events-none"
+                                : "bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] hover:scale-[1.01]"
+                            }`}
+                          >
+                            {goal.completedToday ? "Checked in ✓" : "Check-in"}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Progress Bar */}
+                      <div className="w-full bg-[#EBE5D2] h-1.5 rounded-full overflow-hidden">
+                        <motion.div
+                          className="h-full rounded-full bg-[#1F4A38]"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${goal.completionRate}%` }}
+                          transition={{ duration: 0.6, ease: "easeOut" }}
+                        />
+                      </div>
+
+                      {/* Bottom Row: Quote / Avatars / Cheer / Delete */}
+                      <div className="flex items-center justify-between gap-3 pt-0.5 text-xs font-sans">
+                        <div className="flex items-center gap-2">
+                          {/* Checked in members stack */}
+                          <div className="flex items-center gap-1">
+                            {checkedInMembers.map((m) => (
+                              <div
+                                key={m.userId || m.name}
+                                className="w-5 h-5 rounded-full bg-[#5F8F6B]/20 text-[#1F4A38] border border-[#5F8F6B]/40 flex items-center justify-center text-[8px] font-bold -ml-1.5 first:ml-0"
+                                title={`${m.name} checked in`}
+                              >
+                                {m.name[0].toUpperCase()}
+                              </div>
+                            ))}
+                            {checkedInMembers.length === 0 && (
+                              <span className="text-[11px] text-[#12251C]/50 font-medium">0 checked in today</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={(e) => {
+                              triggerCheer(e);
+                              nudgeMember(activePod.id, "all");
+                            }}
+                            className="p-1.5 bg-[#F4F0E4] hover:bg-[#EBE5D2] border border-[#D9D2BF] text-[#F2C230] hover:text-[#D97706] rounded-full flex items-center justify-center cursor-pointer shadow-xs transition-all"
+                            title="Cheer your team!"
+                          >
+                            <Heart className="w-3 h-3 fill-current" />
+                          </button>
+
+                          {activePod.isOwner && (
+                            <button
+                              onClick={() => {
+                                if (confirm(`Are you sure you want to delete the goal "${goal.title}"?`)) {
+                                  removeGoal(activePod.id, goal.id);
+                                }
+                              }}
+                              className="p-1.5 text-[#12251C]/40 hover:text-[#BC4B4B] rounded-full transition-all cursor-pointer border border-[#D9D2BF] hover:border-[#BC4B4B]/40 flex items-center justify-center shrink-0 bg-transparent"
+                              title="Delete goal"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="flex-1 space-y-1.5 text-[10.5px] font-sans">
-                      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
-                        <span className="text-[#6F6875] font-medium">Habits Done</span>
-                        <span className="font-bold text-[#3E8E63] font-mono">{habitsDoneCount}/{habitsTotalCount}</span>
-                      </div>
-                      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
-                        <span className="text-[#6F6875] font-medium">Focus Time</span>
-                        <span className="font-bold text-[#2D294C] dark:text-slate-200 font-mono">{focusHours}h</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#6F6875] font-medium">Team Energy</span>
-                        <span className="font-extrabold text-[#3E8E63] uppercase font-mono text-[9px]">High</span>
-                      </div>
-                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Weekly activity chart & summary (about 1/3: 4 cols) */}
+          <div className="lg:col-span-4 space-y-4">
+            
+            {/* Weekly Activity Bar Chart */}
+            <div className="bg-white border border-[#D9D2BF] p-4 sm:p-4.5 rounded-xl shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-sans font-bold text-[#12251C]">Weekly activity</h3>
+                <span className="text-[11px] text-[#12251C] font-bold bg-[#EBE5D2] px-2.5 py-0.5 rounded-full font-sans">
+                  7 days
+                </span>
+              </div>
+
+              <div className="h-40 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={getChartData()} margin={{ top: 8, right: 8, left: -25, bottom: 0 }}>
+                    <XAxis dataKey="name" stroke="#7A8F82" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#7A8F82" fontSize={10} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip 
+                      cursor={{ fill: "rgba(31,74,56,0.06)" }}
+                      formatter={(_value: any, _name: any, item: any) => [`${item.payload.count} check-ins (${item.payload.fullName})`, "Activity"]}
+                      contentStyle={{ 
+                        backgroundColor: "#FFFFFF", 
+                        borderColor: "#D9D2BF", 
+                        borderRadius: "12px", 
+                        fontSize: "11px", 
+                        color: "#12251C",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.05)"
+                      }} 
+                    />
+                    <Bar dataKey="displayCount" radius={[4, 4, 0, 0]}>
+                      {getChartData().map((entry, index) => (
+                        <Cell 
+                          key={`cell-${index}`} 
+                          fill={entry.count > 0 ? (index === 6 ? "#F2C230" : "#1F4A38") : "#EBE5D2"} 
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Chart Summary Footer */}
+              {(() => {
+                const chartData = getChartData();
+                const maxDay = chartData.reduce((max, d) => d.count > max.count ? d : max, chartData[0] || { fullName: "N/A", count: 0 });
+                const totalCount = chartData.reduce((sum, d) => sum + d.count, 0);
+                return (
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#D9D2BF] text-xs font-sans">
+                    <span className="text-[#12251C]/75 font-medium">Most active: <strong className="font-bold text-[#1F4A38]">{maxDay.fullName}</strong></span>
+                    <span className="bg-[#EBE5D2] text-[#1F4A38] px-2 py-0.5 rounded-full font-bold text-[10.5px]">
+                      {totalCount} check-in{totalCount !== 1 ? "s" : ""}
+                    </span>
                   </div>
                 );
               })()}
             </div>
-          </div>
 
-          {/* Rescue tokens warning */}
-          {activePod.members.some((m) => !m.checkedInToday) && (
-            <div className="bg-amber-50/30 dark:bg-amber-950/10 border border-amber-100/50 dark:border-amber-900/40 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div className="flex gap-2">
-                <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0" />
-                <p className="text-[12.5px] text-slate-600 dark:text-slate-400 font-medium text-left">
-                  Streak is at risk! A pod member has not checked in today. Rescue tokens remaining: <span className="font-bold text-slate-900 dark:text-white font-mono">{activePod.rescueTokens}/3</span>
-                </p>
+            {/* AI Coach & Insights Summary Card */}
+            <div className="bg-white border border-[#D9D2BF] p-4 sm:p-4.5 rounded-xl shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-sans font-bold text-[#12251C]">AI coach and insights</h3>
+                <span className="text-[10px] font-bold text-[#1F4A38] bg-[#EBE5D2] px-2 py-0.5 rounded-full font-sans">
+                  Active
+                </span>
               </div>
-              <div className="flex gap-2 shrink-0">
-                <button
-                  onClick={() => startStreakRescue(activePod.id)}
-                  disabled={activePod.rescueTokens <= 0 || activePod.rescueSessionActive}
-                  className="px-4 py-2 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-[11.5px] font-bold transition-all disabled:opacity-50 cursor-pointer shadow-sm border-0"
-                >
-                  {activePod.rescueSessionActive ? "Rescue Active 🛡️" : "Deploy Rescue"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Main Content Splitted Area */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
-            
-            {/* Left Column: Goals lists & Inspirational banners */}
-            <div className="lg:col-span-2 space-y-5">
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h4 className="text-[17px] font-heading font-extrabold text-[#2D294C] dark:text-white">Active Habits & Goals</h4>
-                  <button
-                    onClick={onOpenCreateGoal}
-                    className="flex items-center gap-1 text-[12.5px] font-bold text-[#2D294C] hover:underline cursor-pointer border-0 bg-transparent"
-                  >
-                    <Plus className="w-4 h-4" /> Add Goal
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {activePod.goals.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#F7E6E4] dark:border-slate-800 rounded-2xl text-[#9A7F84] text-[12.5px] bg-[#FCF7F2] dark:bg-slate-900">
-                      No goals defined yet. Create your first goal.
-                    </div>
-                  ) : (
-                    activePod.goals.map((goal) => {
-                      const todayStr = new Date().toLocaleDateString("sv", { timeZone: "Asia/Kolkata" });
-                      // Real checked in stack representation based on goal check-ins loaded
-                      const checkedInMembers = activePod.members.filter(m => {
-                        const hasCheckIn = checkIns.some(c => 
-                          c.goalId === goal.id && 
-                          c.userId === m.userId && 
-                          c.dateString === todayStr
-                        );
-                        return hasCheckIn;
-                      });
-
-                      return (
-                        <div
-                          key={goal.id}
-                          className="border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2.5rem] flex flex-col justify-between gap-4 transition-all shadow-[0_1px_3px_rgba(45,41,76,0.02)] hover:shadow-md bg-[#FCF7F2] dark:bg-slate-900"
-                        >
-                          {/* Upper row: title, frequency, streak info */}
-                          <div className="flex items-start justify-between gap-3 text-left min-w-0">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className={`w-9.5 h-9.5 rounded-2xl flex items-center justify-center shrink-0 transition-all ${
-                                goal.completedToday
-                                  ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-450"
-                                  : "bg-[#F7E6E4] text-[#2D294C] dark:bg-purple-950/40"
-                              }`}>
-                                <CheckSquare className="w-5.5 h-5.5" />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <span className="text-[15.5px] font-heading font-extrabold block break-words whitespace-normal text-[#2D294C] dark:text-white leading-tight">{goal.title}</span>
-                                <span className="text-[10.5px] font-semibold leading-none block mt-1.5 text-[#9A7F84]">Frequency: {goal.frequency}</span>
-                              </div>
-                            </div>
-
-                            <div className="text-right shrink-0">
-                              <span className="text-[14px] font-heading font-extrabold block text-[#2D294C] dark:text-slate-200 leading-none">{goal.streak}d Streak</span>
-                              <span className="text-[10px] block font-semibold mt-1.5 leading-none text-[#9A7F84]">{goal.completionRate}% Done</span>
-                            </div>
-                          </div>
-
-                          {/* Mid row: progress bar */}
-                          <div className="w-full bg-[#FFE3E3]/40 dark:bg-slate-800 h-2 rounded-full overflow-hidden border border-[#F7E6E4]/20">
-                            <motion.div
-                              className="h-full rounded-full bg-[#CEB5C3]"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${goal.completionRate}%` }}
-                              transition={{ duration: 0.6, ease: "easeOut" }}
-                            />
-                          </div>
-
-                          {/* Bottom row: motivational quote, check-ins avatar stack, action buttons */}
-                          <div className="flex items-center justify-between gap-4 pt-1 flex-wrap">
-                            {/* Quote / Subtext */}
-                            <div className="text-[11.5px] text-[#9A7F84] font-sans font-medium italic flex items-center gap-1 flex-1 min-w-[200px] text-left">
-                              <span>✨ Success is the sum of small efforts, repeated daily.</span>
-                            </div>
-
-                            {/* checkedInMembers avatar list */}
-                            <div className="flex items-center gap-1">
-                              {checkedInMembers.map((m) => (
-                                <div
-                                  key={m.userId || m.name}
-                                  className="w-5.5 h-5.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-250 flex items-center justify-center text-[8.5px] font-extrabold -ml-1.5 first:ml-0"
-                                  title={`${m.name} checked in`}
-                                >
-                                  {m.name[0].toUpperCase()}
-                                </div>
-                              ))}
-                              {checkedInMembers.length === 0 && (
-                                <span className="text-[10px] text-[#9A7F84] font-semibold font-mono">0 checks</span>
-                              )}
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={(e) => {
-                                  triggerCheer(e);
-                                  nudgeMember(activePod.id, "all"); // send active log
-                                }}
-                                className="p-2.5 bg-white hover:bg-rose-50/40 dark:bg-rose-950/20 border border-[#CEB5C3] dark:border-rose-900 text-rose-500 rounded-2xl flex items-center justify-center cursor-pointer shadow-xs transition-all"
-                                title="Cheer your team!"
-                              >
-                                <Heart className="w-3.5 h-3.5 fill-current" />
-                              </button>
-
-                              <button
-                                onClick={() => onOpenCheckIn(goal.id)}
-                                disabled={goal.completedToday}
-                                className={`px-5 py-2.5 text-[12.5px] font-bold rounded-2xl transition-all cursor-pointer border-0 shadow-xs ${
-                                  goal.completedToday
-                                    ? "bg-slate-100 dark:bg-slate-800 text-slate-400 pointer-events-none"
-                                    : "bg-[#2D294C] hover:bg-[#231F3C] text-white"
-                                }`}
-                              >
-                                {goal.completedToday ? "Checked in ✓" : "Check-in"}
-                              </button>
-
-                              {activePod.isOwner && (
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Are you sure you want to delete the goal "${goal.title}"?`)) {
-                                      removeGoal(activePod.id, goal.id);
-                                    }
-                                  }}
-                                  className="p-2.5 bg-transparent hover:bg-rose-50/40 text-[#6F6875] hover:text-rose-600 rounded-2xl transition-all cursor-pointer border border-[#CEB5C3] dark:border-slate-800 flex items-center justify-center shrink-0"
-                                  title="Delete Goal"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* Quotes Banner decoration card */}
-              <div className="p-6 bg-gradient-to-r from-purple-100/30 to-purple-50/10 dark:from-purple-950/15 dark:to-slate-900 border border-purple-100/50 dark:border-purple-950 rounded-[2rem] flex items-center gap-4 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-3 opacity-20">
-                  <Sparkles className="w-16 h-16 text-purple-400" />
-                </div>
-                <div className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center border border-purple-100 dark:border-slate-800 shadow-sm shrink-0">
-                  <Smile className="w-5.5 h-5.5 text-purple-650" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[13.5px] font-heading font-extrabold text-slate-900 dark:text-white">Discipline today, freedom tomorrow.</p>
-                  <p className="text-[10.5px] text-slate-450 mt-0.5">— GoalPod AI Coach</p>
-                </div>
-              </div>
+              <p className="text-xs text-[#12251C]/80 leading-relaxed text-left font-sans">
+                {twinInsight ? twinInsight.insight : "Get instant accountability evaluations and recommendations."}
+              </p>
+              <button
+                onClick={() => setActiveTab("ai-coach")}
+                className="w-full py-2 bg-[#F4F0E4] hover:bg-[#EBE5D2] border border-[#D9D2BF] text-[#1F4A38] rounded-full text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 font-sans"
+              >
+                <span>Open coach and insights</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            {/* Right Column: Weekly Activity chart & members listings */}
-            <div className="space-y-6">
+            {/* Pod Members Status Card */}
+            <div className="bg-white border border-[#D9D2BF] p-4 sm:p-4.5 rounded-xl shadow-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-[#D9D2BF] pb-2">
+                <h3 className="text-base font-sans font-bold text-[#12251C]">Pod members</h3>
+                <span className="text-xs text-[#1F4A38] font-bold font-sans">{activePod.members.length} members</span>
+              </div>
               
-              {/* Spline area activity log */}
-              <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-[#F7E6E4] dark:border-slate-800 p-5 rounded-[2.5rem] shadow-xs space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-purple-500" />
-                    <span className="font-heading font-extrabold text-[15px] text-[#2D294C] dark:text-white">Weekly Activity</span>
-                  </div>
-                  <span className="text-[9px] text-[#2D294C]/80 font-bold uppercase tracking-wider font-sans bg-[#F7E6E4] px-2.5 py-1 rounded-full border border-[#F7E6E4]/40">
-                    LAST 7 DAYS
-                  </span>
-                </div>
-
-                <div className="h-44 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={getChartData()} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0}/>
-                        </linearGradient>
-                      </defs>
-                      <XAxis dataKey="name" stroke="#CEB5C3" fontSize={9.5} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#CEB5C3" fontSize={9.5} tickLine={false} axisLine={false} />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: "#FCF7F2", 
-                          borderColor: "#F7E6E4", 
-                          borderRadius: "16px", 
-                          fontSize: "11px", 
-                          color: "#2D294C",
-                          fontFamily: "Inter" 
-                        }} 
-                      />
-                      <Area type="monotone" dataKey="count" stroke="#8B5CF6" strokeWidth={2.5} fillOpacity={1} fill="url(#colorActivity)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-
-                {/* Dynamic Chart Summary Footer */}
-                {(() => {
-                  const chartData = getChartData();
-                  const maxDay = chartData.reduce((max, d) => d.count > max.count ? d : max, chartData[0] || { name: "N/A", count: 0 });
-                  const totalCount = chartData.reduce((sum, d) => sum + d.count, 0);
-                  const dayNames: Record<string, string> = {
-                    "Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday",
-                    "Fri": "Friday", "Sat": "Saturday", "Sun": "Sunday"
-                  };
-                  const fullDayName = dayNames[maxDay.name] || maxDay.name;
-                  return (
-                    <div className="flex items-center justify-between pt-3 border-t border-[#F7E6E4] dark:border-slate-800 text-[11.5px] font-sans">
-                      <span className="text-[#6F6875] font-semibold">Most active day: <span className="font-extrabold text-[#2D294C] dark:text-white capitalize">{fullDayName}</span></span>
-                      <span className="bg-[#F7E6E4] dark:bg-purple-950/40 text-[#2D294C] dark:text-purple-300 px-3 py-1 rounded-full font-bold text-[10px] border border-[#F7E6E4]/40">
-                        {totalCount} check-in{totalCount !== 1 && "s"}
-                      </span>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Members status card */}
-              <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-800 p-5 rounded-[2rem] shadow-[0_1px_3px_rgba(45,41,76,0.02)] space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span className="font-heading font-extrabold text-[14px] text-slate-900 dark:text-white">Pod Members Status</span>
-                  <span className="text-[10px] text-slate-400 font-bold">{activePod.members.length} Members</span>
-                </div>
-                
-                <div className="space-y-2.5">
-                  {activePod.members.map((member) => (
-                    <div 
-                      key={member.userId || member.name}
-                      className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
+              <div className="space-y-2 font-sans">
+                {activePod.members.map((member) => (
+                  <div 
+                    key={member.userId || member.name}
+                    className="flex items-center justify-between p-2 rounded-lg border border-[#D9D2BF]/60 bg-[#F4F0E4]/30"
+                  >
+                    <div className="flex items-center gap-2 text-left">
+                      <div className={`w-6.5 h-6.5 rounded-full flex items-center justify-center font-bold text-[10px] border ${
                         member.checkedInToday
-                          ? "bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900/30 text-emerald-800 dark:text-emerald-400"
-                          : "bg-slate-50/50 dark:bg-slate-950/20 border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 text-left">
-                        <div className={`w-7.5 h-7.5 rounded-full flex items-center justify-center font-extrabold text-[11px] border ${
-                          member.checkedInToday
-                            ? "bg-emerald-100 border-emerald-250 text-emerald-700 dark:bg-emerald-950"
-                            : "bg-slate-100 border-slate-200 text-slate-500 dark:bg-slate-850 dark:border-slate-800"
-                        }`}>
-                          {member.avatar || member.name[0].toUpperCase()}
-                        </div>
-                        <div className="space-y-0.5">
-                          <span className="text-[12px] font-bold block leading-none">{member.name}</span>
-                          <span className="text-[9px] font-mono block opacity-60 leading-none mt-0.5">{member.streak}d streak</span>
-                        </div>
+                          ? "bg-[#5F8F6B]/20 border-[#5F8F6B] text-[#1F4A38]"
+                          : "bg-white border-[#D9D2BF] text-[#12251C]/60"
+                      }`}>
+                        {member.avatar || member.name[0].toUpperCase()}
                       </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {!member.checkedInToday && member.name !== user?.name && (
-                          <button
-                            onClick={() => nudgeMember(activePod.id, member.name)}
-                            className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-lg text-[9.5px] font-bold uppercase transition-all cursor-pointer border border-rose-100 flex items-center gap-1"
-                            title={`Nudge ${member.name}`}
-                          >
-                            <BellRing className="w-3 h-3" /> Nudge
-                          </button>
-                        )}
-                        {activePod.isOwner && member.userId !== user?.id && member.name !== user?.name && (
-                          <button
-                            onClick={() => {
-                              if (confirm(`Are you sure you want to remove ${member.name} from the pod?`)) {
-                                removeMember(activePod.id, member.userId);
-                              }
-                            }}
-                            className="p-1.5 bg-slate-50 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-550 hover:text-rose-600 rounded-lg text-[10px] font-bold transition-all cursor-pointer border border-slate-200 dark:border-slate-700"
-                            title={`Remove ${member.name}`}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                      <div>
+                        <span className="text-xs font-bold text-[#12251C] block leading-none">{member.name}</span>
+                        <span className="text-[10px] font-bold text-[#1F4A38] block mt-0.5 leading-none">{member.streak}d streak</span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* Coffee mug card */}
-              <div className="p-5 bg-gradient-to-tr from-rose-50/20 to-purple-50/10 dark:from-purple-950/10 dark:to-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] flex flex-col items-center justify-center text-center space-y-2 relative overflow-hidden min-h-[140px]">
-                <div className="text-[18px] font-heading font-extrabold text-[#2D294C] dark:text-white leading-none">FOCUS. PLAN. WIN.</div>
-                <p className="text-[10.5px] text-slate-450 leading-relaxed max-w-[200px]">Keep consistency high and help your Pod win the sprint!</p>
-                <div className="text-3xl animate-bounce pt-1">☕</div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!member.checkedInToday && member.name !== user?.name && (
+                        <button
+                          onClick={() => nudgeMember(activePod.id, member.name)}
+                          className="px-2 py-0.5 bg-[#F2C230] hover:bg-[#dfb027] text-[#12251C] rounded-full text-[9.5px] font-bold uppercase transition-all cursor-pointer border-0 flex items-center gap-1 shadow-xs"
+                          title={`Nudge ${member.name}`}
+                        >
+                          <BellRing className="w-2.5 h-2.5" /> Nudge
+                        </button>
+                      )}
+                      {activePod.isOwner && member.userId !== user?.id && member.name !== user?.name && (
+                        <button
+                          onClick={() => {
+                            if (confirm(`Are you sure you want to remove ${member.name} from the pod?`)) {
+                              removeMember(activePod.id, member.userId);
+                            }
+                          }}
+                          className="p-1 text-[#12251C]/40 hover:text-[#BC4B4B] rounded-full cursor-pointer border-0 bg-transparent"
+                          title={`Remove ${member.name}`}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+
           </div>
         </div>
       )}
 
-      {/* Tab Render: Chat */}
+      {/* Tab Content: Lounge Chat */}
       {activeTab === "chat" && (
-        <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-80 rounded-3xl flex flex-col h-[480px]">
+        <div className="bg-white border border-[#D9D2BF] rounded-xl flex flex-col h-[500px] shadow-xs">
           {/* Header */}
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-left">
-            <MessageSquare className="w-4.5 h-4.5 text-purple-600" />
-            <span className="font-heading font-extrabold text-[13.5px] text-slate-900 dark:text-white">Pod Lounge Chat</span>
+          <div className="p-3.5 border-b border-[#D9D2BF] flex items-center gap-2 text-left">
+            <MessageSquare className="w-4 h-4 text-[#1F4A38]" />
+            <h3 className="text-base font-sans font-bold text-[#12251C]">Pod lounge chat</h3>
           </div>
           
           {/* Messages box */}
-          <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-4">
+          <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 font-sans">
             {(!activePod.chat || activePod.chat.length === 0) ? (
-              <div className="text-center text-slate-450 text-[12px] py-12">No messages. Start the conversation!</div>
+              <div className="text-center text-[#12251C]/60 text-xs py-16">No messages yet. Start the conversation with your pod!</div>
             ) : (
               (activePod.chat || []).map((chat, idx) => {
                 const isCurrentUser = chat.user === user?.name;
                 const chatTime = chat.time ? new Date(chat.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Just now";
                 return (
-                  <div key={idx} className={`flex items-start gap-2.5 ${isCurrentUser ? "flex-row-reverse" : ""}`}>
-                    <div className="w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-605 dark:text-purple-400 flex items-center justify-center text-[10.5px] font-extrabold shrink-0 border border-purple-200 dark:border-purple-900/50">
+                  <div key={idx} className={`flex items-start gap-2 ${isCurrentUser ? "flex-row-reverse" : ""}`}>
+                    <div className="w-6.5 h-6.5 rounded-full bg-[#EBE5D2] text-[#1F4A38] flex items-center justify-center text-[10px] font-bold shrink-0 border border-[#D9D2BF]">
                       {chat.user[0]}
                     </div>
                     <div className={`space-y-0.5 max-w-[70%] ${isCurrentUser ? "text-right" : ""}`}>
-                      <div className="flex items-center gap-1.5 justify-start text-[11px] font-bold text-slate-450">
+                      <div className="flex items-center gap-1.5 justify-start text-[11px] font-bold text-[#12251C]/70">
                         <span>{chat.user}</span>
                         <span>·</span>
-                        <span className="font-mono text-[9px] lowercase font-normal">{chatTime}</span>
+                        <span className="text-[9.5px] font-normal">{chatTime}</span>
                       </div>
                       <div 
-                        className={`p-3 rounded-2xl text-[12.5px] leading-relaxed text-left inline-block ${
+                        className={`p-2.5 rounded-xl text-xs leading-relaxed text-left inline-block ${
                           isCurrentUser
-                            ? "text-white rounded-tr-none"
-                            : "bg-white dark:bg-slate-950/50 dark:text-slate-350 border border-slate-100 dark:border-slate-80 rounded-tl-none"
+                            ? "bg-[#1F4A38] text-[#F4F0E4] rounded-tr-none shadow-xs"
+                            : "bg-[#F4F0E4] border border-[#D9D2BF] text-[#12251C] rounded-tl-none shadow-xs"
                         }`}
-                        style={isCurrentUser ? { backgroundColor: '#2D294C' } : undefined}
                       >
                         {chat.text}
                       </div>
@@ -736,17 +768,17 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
           </div>
 
           {/* Input form */}
-          <form onSubmit={handleSendChat} className="p-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+          <form onSubmit={handleSendChat} className="p-3 border-t border-[#D9D2BF] flex gap-2 font-sans">
             <input
               type="text"
               placeholder={`Message ${activePod.name}...`}
               value={chatMessage}
               onChange={(e) => setChatMessage(e.target.value)}
-              className="flex-1 bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] focus:outline-none focus:border-purple-500 dark:text-white"
+              className="flex-1 bg-white border border-[#D9D2BF] rounded-full px-4 py-2 text-xs text-[#12251C] placeholder-[#12251C]/45 focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]"
             />
             <button
               type="submit"
-              className="px-4 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-xl text-[12px] font-bold cursor-pointer transition-colors shadow-xs border-0"
+              className="px-5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-xs font-bold cursor-pointer transition-all border-0 shadow-xs"
             >
               Send
             </button>
@@ -754,64 +786,64 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
         </div>
       )}
 
-      {/* Tab Render: AI Twin & Insights */}
+      {/* Tab Content: AI Twin & Insights */}
       {activeTab === "ai-coach" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 font-sans">
           
-          {/* Left Column: AI Accountability Twin Advice & Optimization */}
-          <div className="space-y-6">
+          {/* Left Column: AI Accountability Twin Advice & Retrospective */}
+          <div className="space-y-5">
             {/* AI Accountability Twin Card */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-80 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-xl shadow-xs space-y-3.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Bot className="w-5 h-5 text-purple-600 shrink-0" />
-                  <span className="font-heading font-extrabold text-[14px] text-slate-950 dark:text-white">AI Accountability Twin</span>
+                <div className="flex items-center gap-2">
+                  <Bot className="w-4.5 h-4.5 text-[#1F4A38] shrink-0" />
+                  <h3 className="text-base font-sans font-bold text-[#12251C]">AI accountability twin</h3>
                 </div>
-                <span className="text-[9.5px] uppercase font-extrabold tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-mono">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#1F4A38] bg-[#EBE5D2] border border-[#D9D2BF] px-2.5 py-0.5 rounded-full">
                   Active
                 </span>
               </div>
 
-              <div className="p-4 bg-white dark:bg-slate-950/50 border border-slate-100 dark:border-slate-80 rounded-2xl text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-350 space-y-2 text-left">
-                <p className="font-semibold text-slate-800 dark:text-slate-200">
+              <div className="p-3.5 bg-[#F4F0E4]/60 border border-[#D9D2BF] rounded-xl text-xs leading-relaxed space-y-1.5 text-left">
+                <p className="font-bold text-[#1F4A38]">
                   {twinInsight ? twinInsight.insight : `"Evaluating your habit patterns..."`}
                 </p>
-                <p className="text-slate-400 dark:text-slate-500 text-[11px]">
+                <p className="text-[#12251C]/75 text-[11px]">
                   {twinInsight ? twinInsight.detail : "Analyzing check-in velocities..."}
                 </p>
               </div>
 
               <button
                 onClick={() => alert(`Habit Reminders: Reminders configured based on AI analysis.`)}
-                className="w-full py-2.5 border border-purple-100 dark:border-purple-900 text-purple-655 dark:text-purple-400 hover:bg-purple-50/30 text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 bg-transparent"
+                className="w-full py-2 border border-[#1F4A38] text-[#1F4A38] hover:bg-[#1F4A38] hover:text-[#F4F0E4] text-xs font-bold rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-transparent"
               >
-                <Sparkles className="w-4 h-4 text-purple-655" />
-                Optimize Habits
+                <Sparkles className="w-3.5 h-3.5 text-[#F2C230]" />
+                Optimize habits
               </button>
             </div>
 
             {/* AI Weekly Reflection Summary */}
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-250 dark:border-slate-850 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-5 h-5 text-indigo-500 shrink-0" />
-                <span className="font-heading font-extrabold text-[14px] text-slate-950 dark:text-white">Weekly Retrospective Reflection</span>
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-xl shadow-xs space-y-3.5">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4.5 h-4.5 text-[#1F4A38] shrink-0" />
+                <h3 className="text-base font-sans font-bold text-[#12251C]">Weekly retrospective reflection</h3>
               </div>
 
-              <div className="space-y-3 text-left">
-                <div className="flex justify-between items-center text-[12.5px]">
-                  <span className="text-slate-500">Consistency Score:</span>
-                  <span className="font-bold text-emerald-600 font-mono">{weeklyReflection.consistencyScore}%</span>
+              <div className="space-y-2.5 text-left">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-[#12251C]/75 font-medium">Consistency score:</span>
+                  <span className="font-bold text-[#1F4A38] text-sm">{weeklyReflection.consistencyScore}%</span>
                 </div>
-                <div className="text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400 font-medium">
+                <div className="text-xs leading-relaxed text-[#12251C]/80 font-medium">
                   {weeklyReflection.summary}
                 </div>
               </div>
 
               <button
                 onClick={() => alert(`Reflection Suggestions:\n- ${weeklyReflection.suggestions.join('\n- ')}`)}
-                className="w-full py-2.5 bg-white dark:bg-slate-800 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-350 text-[12px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 border border-slate-200"
+                className="w-full py-2 border border-[#1F4A38] text-[#1F4A38] hover:bg-[#1F4A38] hover:text-[#F4F0E4] text-xs font-bold rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-transparent"
               >
-                View Coach Suggestions
+                <span>View coach suggestions</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -819,35 +851,35 @@ export default function GoalDashboard({ onOpenCheckIn, onOpenCreateGoal, onOpenC
 
           {/* Right Column: AI Weekly Challenge Generator */}
           <div>
-            <div className="bg-[#FCF7F2] dark:bg-slate-900 border border-slate-255 dark:border-slate-80 p-6 rounded-3xl shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4 h-full flex flex-col justify-between">
-              <div className="space-y-4 text-left">
+            <div className="bg-white border border-[#D9D2BF] p-5 rounded-xl shadow-xs space-y-3.5 h-full flex flex-col justify-between">
+              <div className="space-y-3 text-left">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
-                    <span className="font-heading font-extrabold text-[14px] text-slate-950 dark:text-white">AI Weekly Challenge</span>
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4.5 h-4.5 text-[#F2C230] shrink-0" />
+                    <h3 className="text-base font-sans font-bold text-[#12251C]">AI weekly challenge</h3>
                   </div>
-                  <span className="text-[10px] uppercase font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] uppercase font-bold text-[#12251C] bg-[#F2C230] px-2.5 py-0.5 rounded-full shadow-xs">
                     +{weeklyChallenge.xpReward} XP
                   </span>
                 </div>
 
-                <div className="space-y-2">
-                  <h5 className="text-[13.5px] font-bold text-slate-900 dark:text-white">{weeklyChallenge.title}</h5>
-                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed">{weeklyChallenge.description}</p>
+                <div className="space-y-1.5">
+                  <h4 className="text-sm font-bold text-[#1F4A38] font-sans">{weeklyChallenge.title}</h4>
+                  <p className="text-xs text-[#12251C]/80 leading-relaxed font-medium">{weeklyChallenge.description}</p>
                 </div>
               </div>
 
-              <div className="space-y-4 pt-4">
-                <div className="flex justify-between items-center text-[11px] font-bold text-slate-400 border-t border-slate-50 dark:border-slate-80 pt-3">
+              <div className="space-y-3 pt-3">
+                <div className="flex justify-between items-center text-[10.5px] font-bold text-[#12251C]/65 border-t border-[#D9D2BF] pt-2.5">
                   <span>Difficulty: {weeklyChallenge.difficulty}</span>
                   <span>Ends: {weeklyChallenge.deadline}</span>
                 </div>
 
                 <button
                   onClick={() => alert("Challenge Accepted! Good luck.")}
-                  className="w-full py-2.5 bg-[#2D294C] hover:bg-[#231F3C] text-white rounded-xl text-[12px] font-bold transition-all cursor-pointer shadow-sm border-0"
+                  className="w-full py-2.5 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-xs font-bold transition-all hover:scale-[1.01] cursor-pointer border-0 shadow-xs"
                 >
-                  Accept Challenge
+                  Accept challenge
                 </button>
               </div>
             </div>

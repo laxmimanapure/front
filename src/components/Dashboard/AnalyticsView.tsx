@@ -30,8 +30,12 @@ export default function AnalyticsView() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-slate-500 font-medium text-[14px]">
-        <Loader2 className="w-5 h-5 animate-spin text-cyan-600 mb-2" />
+      <div className={`flex flex-col items-center justify-center py-20 font-medium text-[14px] ${
+        mode === "goal" ? "text-[#12251C]/60" : "text-slate-500"
+      }`}>
+        <Loader2 className={`w-5 h-5 animate-spin mb-2 ${
+          mode === "goal" ? "text-[#1F4A38]" : "text-cyan-600"
+        }`} />
         <span>Loading Analytics Hub...</span>
       </div>
     );
@@ -41,17 +45,29 @@ export default function AnalyticsView() {
     <div className="space-y-8 animate-fade-in">
       
       {/* Filters Row */}
-      <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/80 pb-4">
+      <div className={`flex justify-between items-center pb-4 ${
+        mode === "goal" 
+          ? "border-b border-[#D9D2BF]" 
+          : "border-b border-slate-100 dark:border-slate-800/80"
+      }`}>
         <div>
-          <h3 className="text-[17px] font-heading font-extrabold text-slate-900 dark:text-white">Analytics Hub</h3>
-          <p className="text-[12.5px] text-slate-450 mt-0.5 font-medium">Detailed progress charts, velocity indexes, and completion analytics.</p>
+          <h3 className={`text-[17px] font-extrabold ${
+            mode === "goal" ? "text-[#12251C] font-serif" : "text-slate-900 dark:text-white font-heading"
+          }`}>Analytics Hub</h3>
+          <p className={`text-[12.5px] mt-0.5 font-medium ${
+            mode === "goal" ? "text-[#12251C]/70 font-sans" : "text-slate-450"
+          }`}>Detailed progress charts, velocity indexes, and completion analytics.</p>
         </div>
         
         <div>
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] font-bold dark:text-white focus:outline-none focus:border-purple-500 shadow-sm cursor-pointer"
+            className={
+              mode === "goal"
+                ? "bg-white border border-[#D9D2BF] rounded-full px-4 py-2 text-[12.5px] font-bold text-[#12251C] focus:outline-none focus:border-[#1F4A38] shadow-xs cursor-pointer font-sans"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-[12.5px] font-bold dark:text-white focus:outline-none focus:border-purple-500 shadow-sm cursor-pointer"
+            }
           >
             <option value="7d">Last 7 Days</option>
             <option value="30d">Last 30 Days</option>
@@ -66,36 +82,36 @@ export default function AnalyticsView() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             {/* Weekly Habit Completion Chart */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-850 p-6 rounded-3xl space-y-4">
-              <span className="text-[13px] font-heading font-extrabold text-slate-950 dark:text-white flex items-center gap-1">
-                <BarChart2 className="w-4.5 h-4.5 text-purple-600" /> Weekly Habit Completion (%)
+            <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl space-y-4 shadow-xs">
+              <span className="text-[14px] font-serif font-bold text-[#12251C] flex items-center gap-1.5">
+                <BarChart2 className="w-4.5 h-4.5 text-[#1F4A38]" /> Weekly Habit Completion (%)
               </span>
-              <div className="h-60 text-[11px] font-bold text-slate-400 font-mono">
+              <div className="h-60 text-[11px] font-bold text-[#12251C]/60 font-sans">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={weeklyCompletionData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} />
-                    <YAxis stroke="#94a3b8" tickLine={false} domain={[0, 100]} />
-                    <Tooltip cursor={{ fill: "rgba(168,85,247,0.02)" }} />
-                    <Bar dataKey="completion" fill="#a855f7" radius={[6, 6, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EBE5D2" />
+                    <XAxis dataKey="name" stroke="#7A8F82" tickLine={false} />
+                    <YAxis stroke="#7A8F82" tickLine={false} domain={[0, 100]} />
+                    <Tooltip cursor={{ fill: "rgba(31,74,56,0.06)" }} contentStyle={{ backgroundColor: "#FFFFFF", borderColor: "#D9D2BF", borderRadius: "12px", color: "#12251C" }} />
+                    <Bar dataKey="completion" fill="#1F4A38" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
             {/* Mood Trend Analysis Chart */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-850 p-6 rounded-3xl space-y-4">
-              <span className="text-[13px] font-heading font-extrabold text-slate-950 dark:text-white flex items-center gap-1">
-                <TrendingUp className="w-4.5 h-4.5 text-purple-600" /> Mood Trend (Scale 1-5)
+            <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl space-y-4 shadow-xs">
+              <span className="text-[14px] font-serif font-bold text-[#12251C] flex items-center gap-1.5">
+                <TrendingUp className="w-4.5 h-4.5 text-[#1F4A38]" /> Mood Trend (Scale 1-5)
               </span>
-              <div className="h-60 text-[11px] font-bold text-slate-400 font-mono">
+              <div className="h-60 text-[11px] font-bold text-[#12251C]/60 font-sans">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={weeklyCompletionData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} />
-                    <YAxis stroke="#94a3b8" tickLine={false} domain={[1, 5]} />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="moodValue" stroke="#6366f1" strokeWidth={2.5} activeDot={{ r: 6 }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EBE5D2" />
+                    <XAxis dataKey="name" stroke="#7A8F82" tickLine={false} />
+                    <YAxis stroke="#7A8F82" tickLine={false} domain={[1, 5]} />
+                    <Tooltip contentStyle={{ backgroundColor: "#FFFFFF", borderColor: "#D9D2BF", borderRadius: "12px", color: "#12251C" }} />
+                    <Line type="monotone" dataKey="moodValue" stroke="#5F8F6B" strokeWidth={2.5} activeDot={{ r: 6, fill: "#F2C230", stroke: "#1F4A38", strokeWidth: 2 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -104,18 +120,18 @@ export default function AnalyticsView() {
           </div>
 
           {/* Pod Comparison Chart */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-850 p-6 rounded-3xl space-y-4">
-            <span className="text-[13px] font-heading font-extrabold text-slate-950 dark:text-white">Active Pod Comparison</span>
-            <div className="h-60 text-[11px] font-bold text-slate-400 font-mono">
+          <div className="bg-white border border-[#D9D2BF] p-6 rounded-2xl space-y-4 shadow-xs">
+            <span className="text-[14px] font-serif font-bold text-[#12251C]">Active Pod Comparison</span>
+            <div className="h-60 text-[11px] font-bold text-[#12251C]/60 font-sans">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={podComparisonData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
-                  <XAxis type="number" stroke="#94a3b8" tickLine={false} />
-                  <YAxis dataKey="name" type="category" stroke="#94a3b8" tickLine={false} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#EBE5D2" />
+                  <XAxis type="number" stroke="#7A8F82" tickLine={false} />
+                  <YAxis dataKey="name" type="category" stroke="#7A8F82" tickLine={false} />
+                  <Tooltip contentStyle={{ backgroundColor: "#FFFFFF", borderColor: "#D9D2BF", borderRadius: "12px", color: "#12251C" }} />
                   <Legend />
-                  <Bar dataKey="completion" fill="#06b6d4" name="Completion Rate (%)" radius={[0, 4, 4, 0]} />
-                  <Bar dataKey="streak" fill="#f97316" name="Shared Streak (Days)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="completion" fill="#1F4A38" name="Completion Rate (%)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="streak" fill="#F2C230" name="Shared Streak (Days)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

@@ -1,8 +1,9 @@
 /* GoalPod Shared Design Tokens ("THE THREAD") */
-/* Scoped to .gp-landing and .gp-auth so global dashboard theme is never impacted */
+/* Scoped to .gp-landing, .gp-auth, and .gp-goal-mode so global Project Mode theme is never impacted */
 
 .gp-landing,
-.gp-auth {
+.gp-auth,
+.gp-goal-mode {
   --cream: #F4F0E4;
   --cream-2: #EBE5D2;
   --line: #D9D2BF;
@@ -155,3 +156,154 @@
   outline: 2px solid var(--forest);
   outline-offset: 2px;
 }
+
+/* =========================================================================
+   Goal Mode Scoped Styles ("THE THREAD" Forest + Butter + Cream Theme)
+   Zero impact on Project Mode
+   ========================================================================= */
+
+.gp-goal-mode {
+  background-color: var(--cream);
+  color: var(--forest-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.gp-goal-mode h1,
+.gp-goal-mode h2,
+.gp-goal-mode h3,
+.gp-goal-mode h4,
+.gp-goal-mode h5,
+.gp-goal-mode h6,
+.gp-goal-mode .gp-display {
+  font-family: var(--font-display) !important;
+  color: var(--forest);
+}
+
+.gp-goal-mode .gp-mono {
+  font-family: var(--font-mono) !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gp-goal-mode .gp-hand {
+  font-family: var(--font-hand) !important;
+}
+
+/* Card Styling */
+.gp-goal-mode .gp-card {
+  background-color: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 2px 8px -2px rgba(18, 37, 28, 0.06);
+}
+
+/* Primary Button Styling (Forest pill with Butter hover shadow) */
+.gp-goal-mode .gp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--forest);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1.5px solid var(--forest);
+  cursor: pointer;
+  padding: 10px 22px;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  text-decoration: none;
+}
+
+.gp-goal-mode .gp-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 var(--butter);
+  background-color: var(--forest-light);
+}
+
+.gp-goal-mode .gp-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 var(--butter);
+}
+
+.gp-goal-mode .gp-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Secondary Button Styling */
+.gp-goal-mode .gp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: transparent;
+  color: var(--forest);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1.5px solid var(--forest);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+  text-decoration: none;
+}
+
+.gp-goal-mode .gp-btn-secondary:hover:not(:disabled) {
+  background-color: var(--forest);
+  color: var(--cream);
+  transform: translateY(-1px);
+}
+
+/* Input Fields */
+.gp-goal-mode .gp-input {
+  background-color: var(--field);
+  border: 1.5px solid rgba(31, 74, 56, 0.25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  color: var(--forest-ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.gp-goal-mode .gp-input:focus {
+  outline: none;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px var(--butter);
+  background-color: #FFFFFF;
+}
+
+/* Badge & Pill */
+.gp-goal-mode .gp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--cream-2);
+  color: var(--forest);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 9999px;
+  padding: 3px 10px;
+}
+
+.gp-goal-mode .gp-badge-butter {
+  background-color: var(--butter);
+  color: var(--forest-ink);
+  border: 1px solid rgba(18, 37, 28, 0.15);
+}
+
+.gp-goal-mode .gp-badge-sage {
+  background-color: rgba(95, 143, 107, 0.15);
+  color: var(--forest);
+  border: 1px solid rgba(95, 143, 107, 0.3);
+}
+

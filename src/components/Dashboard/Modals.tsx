@@ -34,58 +34,58 @@ export function CreatePodModal({ onClose }: ModalProps & { onCreate: (pod: any) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 15 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-xl relative z-10 overflow-hidden">
-        <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="text-lg font-heading font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 15 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-lg shadow-2xl relative z-10 overflow-hidden font-sans">
+        <div className="flex items-center justify-between p-6 border-b border-[#D9D2BF]">
+          <h3 className="text-lg font-serif font-extrabold text-[#12251C] flex items-center gap-2">
+            <Target className="w-5 h-5 text-[#1F4A38]" />
             Create Goal Pod
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto no-scrollbar">
           <div>
-            <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Pod Name</label>
-            <input type="text" required placeholder="e.g. DSA Warriors" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-850 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none" />
+            <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Pod Name</label>
+            <input type="text" required placeholder="e.g. DSA Warriors" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-455 uppercase mb-1.5 block">Description</label>
-            <textarea required placeholder="A group for students preparing DSA together." value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none resize-none" />
+            <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Description</label>
+            <textarea required placeholder="A group for students preparing DSA together." value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230] resize-none" />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Initial Goal / Habit Title</label>
-            <input type="text" required placeholder="e.g. Solve 5 LeetCode Questions" value={goalTitle} onChange={(e) => setGoalTitle(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-850 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none" />
+            <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Initial Goal / Habit Title</label>
+            <input type="text" required placeholder="e.g. Solve 5 LeetCode Questions" value={goalTitle} onChange={(e) => setGoalTitle(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Goal Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none">
+              <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Goal Category</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]">
                 {["Study", "Fitness", "Career", "Personal Growth", "Health", "Other"].map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Max Members (Max 8)</label>
-              <input type="number" min={2} max={8} required value={maxMembers} onChange={(e) => setMaxMembers(Number(e.target.value))} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none" />
+              <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Max Members (Max 8)</label>
+              <input type="number" min={2} max={8} required value={maxMembers} onChange={(e) => setMaxMembers(Number(e.target.value))} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Accountability Frequency</label>
-              <select value={style} onChange={(e) => setStyle(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none">
+              <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Accountability Frequency</label>
+              <select value={style} onChange={(e) => setStyle(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]">
                 <option value="Daily">Daily</option>
                 <option value="Weekly">Weekly</option>
               </select>
             </div>
             <div>
-              <label className="text-[11px] font-bold text-slate-450 uppercase mb-1.5 block">Privacy Visibility</label>
-              <select value={isPrivate ? "private" : "public"} onChange={(e) => setIsPrivate(e.target.value === "private")} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white focus:outline-none">
+              <label className="text-[11px] font-bold text-[#1F4A38] uppercase mb-1.5 block tracking-wider">Privacy Visibility</label>
+              <select value={isPrivate ? "private" : "public"} onChange={(e) => setIsPrivate(e.target.value === "private")} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]">
                 <option value="public">Public (anyone can join)</option>
                 <option value="private">Private (requires invite code)</option>
               </select>
             </div>
           </div>
-          <button type="submit" className="w-full py-3 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-[13.5px] font-bold transition-all shadow-sm cursor-pointer" style={{ backgroundColor: '#9333ea' }}>Create Pod</button>
+          <button type="submit" className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13.5px] font-bold transition-all shadow-sm hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] cursor-pointer border-0">Create Pod</button>
         </form>
       </motion.div>
     </div>
@@ -111,21 +111,21 @@ export function JoinPodModal({ onClose }: ModalProps & { onJoin: (pod: any) => v
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-xl relative z-10 p-6 space-y-4">
-        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="font-heading font-extrabold text-[15px] text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Users className="w-5 h-5 text-purple-600" /> Join accountability Pod
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-sm shadow-2xl relative z-10 p-6 space-y-4 font-sans">
+        <div className="flex justify-between items-center pb-2 border-b border-[#D9D2BF]">
+          <h3 className="font-serif font-extrabold text-[16px] text-[#12251C] flex items-center gap-1.5">
+            <Users className="w-5 h-5 text-[#1F4A38]" /> Join accountability Pod
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Enter 8-character invite code</label>
-            <input type="text" required placeholder="e.g. DSA4LIFE" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-[13px] text-center font-bold tracking-widest focus:outline-none focus:border-purple-600 dark:text-white" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Enter 8-character invite code</label>
+            <input type="text" required placeholder="e.g. DSA4LIFE" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2.5 text-[13px] text-center font-bold tracking-widest text-[#1F4A38] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
-          <button type="submit" className="w-full py-3 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-[13px] font-bold cursor-pointer" style={{ backgroundColor: '#9333ea' }}>Join Pod</button>
+          <button type="submit" className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13px] font-bold cursor-pointer transition-all hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] border-0">Join Pod</button>
         </form>
       </motion.div>
     </div>
@@ -149,39 +149,39 @@ export function CreateProjectModal({ onClose }: ModalProps & { onCreate: (proj: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-xl relative z-10 p-6 space-y-4">
-        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-850">
-          <h3 className="font-heading font-extrabold text-[15px] text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Folder className="w-5 h-5 text-cyan-600" /> Create Team Project
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-md shadow-2xl relative z-10 p-6 space-y-4 font-sans">
+        <div className="flex justify-between items-center pb-2 border-b border-[#D9D2BF]">
+          <h3 className="font-serif font-extrabold text-[16px] text-[#12251C] flex items-center gap-1.5">
+            <Folder className="w-5 h-5 text-[#1F4A38]" /> Create Team Project
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-455 uppercase font-bold mb-1.5">Project Name</label>
-            <input type="text" required placeholder="e.g. Smart Attendance System" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-cyan-500 dark:text-white" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Project Name</label>
+            <input type="text" required placeholder="e.g. Smart Attendance System" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-455 uppercase font-bold mb-1.5">Description</label>
-            <textarea placeholder="Deconstruct project features..." value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-cyan-500 dark:text-white resize-none" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Description</label>
+            <textarea placeholder="Deconstruct project features..." value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230] resize-none" />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">GitHub Repository</label>
-            <input type="text" placeholder="github.com/laxmi/smart-attendance" value={githubRepo} onChange={(e) => setGithubRepo(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-cyan-500 dark:text-white" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">GitHub Repository</label>
+            <input type="text" placeholder="github.com/laxmi/smart-attendance" value={githubRepo} onChange={(e) => setGithubRepo(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Tech Stack (comma sep)</label>
-              <input type="text" placeholder="React, NodeJS" value={techStack} onChange={(e) => setTechStack(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white" />
+              <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Tech Stack (comma sep)</label>
+              <input type="text" placeholder="React, NodeJS" value={techStack} onChange={(e) => setTechStack(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
             </div>
             <div>
-              <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Deadline</label>
-              <input type="date" required value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-full bg-slate-555/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white" />
+              <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Deadline</label>
+              <input type="date" required value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
             </div>
           </div>
-          <button type="submit" className="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-[13px] font-bold cursor-pointer">Create Project</button>
+          <button type="submit" className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13.5px] font-bold transition-all shadow-sm hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] cursor-pointer border-0">Create Project</button>
         </form>
       </motion.div>
     </div>
@@ -205,21 +205,21 @@ export function JoinProjectModal({ onClose }: ModalProps & { onJoin: (proj: any)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-xl relative z-10 p-6 space-y-4">
-        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="font-heading font-extrabold text-[15px] text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Users className="w-5 h-5 text-cyan-600" /> Join Project Mode
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-sm shadow-2xl relative z-10 p-6 space-y-4 font-sans">
+        <div className="flex justify-between items-center pb-2 border-b border-[#D9D2BF]">
+          <h3 className="font-serif font-extrabold text-[16px] text-[#12251C] flex items-center gap-1.5">
+            <Users className="w-5 h-5 text-[#1F4A38]" /> Join Project Mode
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Enter project invitation code</label>
-            <input type="text" required placeholder="e.g. proj-1" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-[13px] text-center font-bold focus:outline-none focus:border-cyan-600 dark:text-white" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Enter project invitation code</label>
+            <input type="text" required placeholder="e.g. 64f1..." value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2.5 text-[13px] text-center font-bold tracking-wider text-[#1F4A38] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
-          <button type="submit" className="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-[13px] font-bold cursor-pointer">Connect Project</button>
+          <button type="submit" className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13px] font-bold cursor-pointer transition-all hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] border-0">Connect Project</button>
         </form>
       </motion.div>
     </div>
@@ -232,7 +232,6 @@ export function CheckInModal({ onClose, initialGoalId }: ModalProps & { initialG
   const [selectedGoalId, setSelectedGoalId] = useState(initialGoalId || activePod?.goals[0]?.id || "");
   const [mood, setMood] = useState("motivated");
   const [note, setNote] = useState("");
-
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -251,23 +250,23 @@ export function CheckInModal({ onClose, initialGoalId }: ModalProps & { initialG
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 15 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-xl relative z-10 overflow-hidden p-6 space-y-4">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 15 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-md shadow-2xl relative z-10 overflow-hidden p-6 space-y-4 font-sans">
         
-        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-850">
-          <h3 className="font-heading font-extrabold text-[15px] text-slate-950 dark:text-white flex items-center gap-1.5">
-            <CheckSquare className="w-5 h-5 text-purple-600" /> Daily Habit Check-in
+        <div className="flex justify-between items-center pb-3 border-b border-[#D9D2BF]">
+          <h3 className="font-serif font-extrabold text-[16px] text-[#12251C] flex items-center gap-1.5">
+            <CheckSquare className="w-5 h-5 text-[#1F4A38]" /> Daily Habit Check-in
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-455"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Select Habit Goal</label>
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Select Habit Goal</label>
             <select
               value={selectedGoalId}
               onChange={(e) => setSelectedGoalId(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-3 py-2.5 text-[13px] dark:text-white focus:outline-none"
+              className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2.5 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]"
             >
               {activePod?.goals.map((g) => (
                 <option key={g.id} value={g.id}>{g.title}</option>
@@ -277,7 +276,7 @@ export function CheckInModal({ onClose, initialGoalId }: ModalProps & { initialG
 
           {/* Mood selector */}
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-2">How are you feeling today?</label>
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-2 tracking-wider">How are you feeling today?</label>
             <div className="flex justify-between gap-1.5">
               {moods.map((m) => (
                 <button
@@ -286,8 +285,8 @@ export function CheckInModal({ onClose, initialGoalId }: ModalProps & { initialG
                   onClick={() => setMood(m.val)}
                   className={`flex-1 flex flex-col items-center justify-center p-2 rounded-xl border text-[11px] font-bold capitalize transition-all cursor-pointer ${
                     mood === m.val
-                      ? "bg-purple-50/50 border-purple-400 text-purple-750 dark:bg-purple-950/20"
-                      : "bg-white border-slate-200 hover:bg-slate-50 text-slate-500 dark:bg-slate-900 dark:border-slate-800"
+                      ? "bg-[#1F4A38] border-[#1F4A38] text-[#F4F0E4] shadow-xs"
+                      : "bg-white border-[#D9D2BF] hover:bg-[#EBE5D2] text-[#12251C]"
                   }`}
                 >
                   <span className="text-xl mb-1">{m.emoji}</span>
@@ -299,20 +298,19 @@ export function CheckInModal({ onClose, initialGoalId }: ModalProps & { initialG
 
           {/* Note */}
           <div>
-            <label className="block text-[11px] text-slate-455 uppercase font-bold mb-1.5">Optional Note</label>
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Optional Note</label>
             <input
               type="text"
               placeholder="Today went great, did..."
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-3 py-2 text-[13px] focus:outline-none dark:text-white"
+              className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-[13px] font-bold cursor-pointer flex items-center justify-center gap-1"
-            style={{ backgroundColor: '#9333ea' }}
+            className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13px] font-bold cursor-pointer flex items-center justify-center gap-1 transition-all hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] border-0"
           >
             Submit Daily Check-in
           </button>
@@ -348,41 +346,41 @@ export function CreateGoalModal({ onClose }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-xl relative z-10 p-6 space-y-4">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#12251C]/40 backdrop-blur-xs" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="bg-white border border-[#D9D2BF] rounded-2xl w-full max-w-sm shadow-2xl relative z-10 p-6 space-y-4 font-sans">
         
-        <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-855">
-          <h3 className="font-heading font-extrabold text-[15px] text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Target className="w-5 h-5 text-purple-600" /> Add Pod Shared Goal
+        <div className="flex justify-between items-center pb-3 border-b border-[#D9D2BF]">
+          <h3 className="font-serif font-extrabold text-[16px] text-[#12251C] flex items-center gap-1.5">
+            <Target className="w-5 h-5 text-[#1F4A38]" /> Add Pod Shared Goal
           </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-[#EBE5D2] rounded-lg text-[#12251C]/60"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Goal Title</label>
-            <input type="text" required placeholder="e.g. Read 20 pages daily" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] focus:outline-none dark:text-white" />
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Goal Title</label>
+            <input type="text" required placeholder="e.g. Read 20 pages daily" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C] focus:outline-none focus:border-[#1F4A38] focus:ring-2 focus:ring-[#F2C230]" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] text-slate-455 uppercase font-bold mb-1.5">Start Date</label>
-              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white" />
+              <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Start Date</label>
+              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C]" />
             </div>
             <div>
-              <label className="block text-[11px] text-slate-455 uppercase font-bold mb-1.5">End Date</label>
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white" />
+              <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">End Date</label>
+              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C]" />
             </div>
           </div>
           <div>
-            <label className="block text-[11px] text-slate-450 uppercase font-bold mb-1.5">Frequency</label>
-            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className="w-full bg-slate-550/5 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[13px] dark:text-white">
+            <label className="block text-[11px] text-[#1F4A38] uppercase font-bold mb-1.5 tracking-wider">Frequency</label>
+            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className="w-full bg-white border border-[#D9D2BF] rounded-xl px-3 py-2 text-[13px] text-[#12251C]">
               <option value="Daily">Daily</option>
               <option value="Weekly">Weekly</option>
             </select>
           </div>
 
-          <button type="submit" className="w-full py-3 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-[13px] font-bold cursor-pointer" style={{ backgroundColor: '#9333ea' }}>Create Goal</button>
+          <button type="submit" className="w-full py-3 bg-[#1F4A38] hover:bg-[#2E6A52] text-[#F4F0E4] rounded-full text-[13px] font-bold cursor-pointer transition-all hover:translate-y-[-2px] hover:shadow-[0_3px_0_#F2C230] border-0">Create Goal</button>
         </form>
 
       </motion.div>
